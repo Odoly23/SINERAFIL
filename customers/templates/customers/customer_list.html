@@ -10,8 +10,9 @@
         </div>
         <div class="card-body">
           <div class="mb-2">{% if role == "admin" or role == "cashier" %}<a class="btn btn-primary btn-sm" href="{% url 'customer-add' %}"><i class="fa fa-plus"></i> Aumenta</a>{% endif %}</div>
+          {% include 'main/list_search.html' with placeholder='Buka kliente: naran / telefone / plaka motór...' %}
           <div class="table-responsive">
-            <table id="example1" class="table table-sm table-hover" style="width:100%">
+            <table id="example1" data-server="1" class="table table-sm table-hover" style="width:100%">
               <thead>
                 <tr>
                 <th data-priority="10000">#</th>
@@ -27,13 +28,14 @@
                 <td>{{ forloop.counter }}</td>
                 <td>{{ obj.name }}</td>
                 <td>{{ obj.phone|default:'—' }}</td>
-                <td>{{ obj.equipments.count }}</td>
+                <td>{{ obj.n_equipment }}</td>
                 <td><span class="text-nowrap">{% if role == "admin" or role == "cashier" %}<a class="btn btn-sm btn-warning" href="{% url 'customer-edit' obj.pk %}" title="Edita"><i class="fa fa-edit"></i></a>{% endif %} {% if role == "admin" %}<a class="btn btn-sm btn-danger" href="{% url 'customer-delete' obj.pk %}" title="Hamoos"><i class="fa fa-trash"></i></a>{% endif %}</span></td>
                 </tr>
                 {% endfor %}
               </tbody>
             </table>
           </div>
+          {% include 'main/pagination.html' %}
         </div>
       </div>
     </div>

@@ -1,0 +1,10 @@
+<form method="get" class="mb-2 list-search">
+  {% for k, v in request.GET.items %}{% if k != 'q' and k != 'page' %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+  <div class="input-group input-group-sm" style="max-width: 420px;">
+    <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="{{ placeholder|default:'Buka...' }}" autocomplete="off">
+    <div class="input-group-append">
+      <button class="btn btn-maroon" type="submit"><i class="fa fa-search"></i></button>
+      {% if q %}<a class="btn btn-outline-secondary" href="{{ request.path }}" title="Hamoos buka">&times;</a>{% endif %}
+    </div>
+  </div>
+</form>

@@ -1,9 +1,11 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 from django.shortcuts import redirect, render
 
 from config.activity import log_activity
 from config.decorators import allowed_users
+from config.utils import paginate
 from inventory.forms import StockMovementForm
 from inventory.models import StockMovement
 from inventory.utils import StockError, register_movement
@@ -18,8 +20,12 @@ def movement_list(request):
     kind = request.GET.get('type', '')
     if kind in (StockMovement.IN, StockMovement.OUT):
         objects = objects.filter(movement_type=kind)
+    q = request.GET.get('q', '').strip()
+    if q:
+        objects = objects.filter(Q(part__name__icontains=q) | Q(part__sku__icontains=q) | Q(note__icontains=q))
+    page = paginate(request, objects, per_page=30)
     context = {
-        'objects': objects[:2000],
+        'objects': page, 'page_obj': page, 'q': q,
         'kind': kind,
         'title': 'Stock Tama / Sai',
         'legend': 'Stock Tama / Sai (Stock In / Stock Out)',

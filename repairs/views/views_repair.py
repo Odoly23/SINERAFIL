@@ -1,11 +1,13 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from config.activity import log_activity
 from config.auth_utils import get_role
 from config.decorators import allowed_users
+from config.utils import paginate
 from repairs.forms import AddPartForm, RepairForm
 from repairs.models import Repair
 from repairs.utils import can_edit, can_operate, can_view, restore_parts, workflow_steps
@@ -23,8 +25,14 @@ def repair_list(request):
     status = request.GET.get('status', '')
     if status in dict(Repair.STATUS_CHOICES):
         objects = objects.filter(status=status)
+    q = request.GET.get('q', '').strip()
+    if q:
+        objects = objects.filter(Q(repair_number__icontains=q) | Q(customer__name__icontains=q)
+                                 | Q(customer__phone__icontains=q) | Q(equipment__plate__icontains=q)
+                                 | Q(equipment__name__icontains=q))
+    page = paginate(request, objects)
     context = {
-        'objects': objects[:2000],
+        'objects': page, 'page_obj': page, 'q': q,
         'status': status,
         'status_choices': Repair.STATUS_CHOICES,
         'title': 'Jestaun Reparasaun',

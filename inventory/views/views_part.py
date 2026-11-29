@@ -1,10 +1,11 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import F, ProtectedError
+from django.db.models import F, ProtectedError, Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from config.activity import log_activity
 from config.decorators import allowed_users
+from config.utils import paginate
 from inventory.forms import PartForm
 from inventory.models import Part
 
@@ -19,8 +20,13 @@ def part_list(request):
     low = bool(request.GET.get('low'))
     if low:
         objects = objects.filter(stock__lte=F('minimum_stock'))
+    q = request.GET.get('q', '').strip()
+    if q:
+        objects = objects.filter(Q(sku__icontains=q) | Q(name__icontains=q) | Q(category__name__icontains=q)
+                                 | Q(supplier__name__icontains=q))
+    page = paginate(request, objects)
     context = {
-        'objects': objects,
+        'objects': page, 'page_obj': page, 'q': q,
         'low': low,
         'title': 'Dadus Pesa-Rezerva',
         'legend': 'Dadus Pesa-Rezerva (Spare Parts Data)',

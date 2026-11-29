@@ -3,8 +3,8 @@ from django.db import models
 
 class Customer(models.Model):
     """Tabel CUSTOMER (ERD): id, name, phone."""
-    name = models.CharField(max_length=120, verbose_name='Naran Kliente')
-    phone = models.CharField(max_length=30, blank=True, verbose_name='Telefone')
+    name = models.CharField(max_length=120, db_index=True, verbose_name='Naran Kliente')
+    phone = models.CharField(max_length=30, blank=True, db_index=True, verbose_name='Telefone')
 
     class Meta:
         db_table = 'customer'
@@ -21,7 +21,7 @@ class Equipment(models.Model):
                                  verbose_name='Kliente')
     name = models.CharField(max_length=120, verbose_name='Naran Ekipamentu (Motór)')
     serial_number = models.CharField(max_length=60, blank=True, verbose_name='Nu. Rangka / Mesin')
-    plate = models.CharField(max_length=20, blank=True, verbose_name='Plaka')    # tambahan
+    plate = models.CharField(max_length=20, blank=True, db_index=True, verbose_name='Plaka (opsionál)')    # tambahan
 
     class Meta:
         db_table = 'equipment'
@@ -29,4 +29,4 @@ class Equipment(models.Model):
         verbose_name_plural = 'Equipment'
 
     def __str__(self):
-        return '%s%s' % (self.name, ' — %s' % self.plate if self.plate else '')
+        return '%s — %s' % (self.name, self.plate or 'la iha plaka')

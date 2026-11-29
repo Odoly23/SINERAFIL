@@ -9,6 +9,7 @@ from django.views.decorators.http import require_GET, require_POST
 from config.activity import log_activity
 from config.auth_utils import get_role
 from config.decorators import allowed_users
+from config.utils import paginate
 from customers.models import Customer
 from inventory.models import Part
 from kios.models import Sale
@@ -92,8 +93,13 @@ def sale_list(request):
     status = request.GET.get('status', '')
     if status in dict(Sale.STATUS_CHOICES):
         objects = objects.filter(status=status)
+    q = request.GET.get('q', '').strip()
+    if q:
+        objects = objects.filter(Q(invoice_number__icontains=q) | Q(customer__name__icontains=q)
+                                 | Q(cashier__username__icontains=q) | Q(items__part__name__icontains=q)).distinct()
+    page = paginate(request, objects)
     context = {
-        'objects': objects[:1000],
+        'objects': page, 'page_obj': page, 'q': q,
         'status': status,
         'title': 'Istória Faan Kios',
         'legend': 'Istória Faan Kios',

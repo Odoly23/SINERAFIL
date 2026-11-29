@@ -24,23 +24,7 @@
   </div>
 </div>
 {% endblock %}
-{% block scripts %}
-<script>
-(function(){
-  // Filtra lista ekipamentu tuir kliente ne'ebé hili (Customer and Equipment Data)
-  var $c = $('#id_customer'), $e = $('#id_equipment');
-  if (!$c.length || !$e.length) return;
-  var all = $e.find('option').clone();
-  function filter(){
-    var cid = $c.val(), cur = $e.val();
-    $e.empty();
-    all.each(function(){
-      var d = $(this).attr('data-customer');
-      if (!this.value || !cid || d === cid) $e.append($(this).clone());
-    });
-    if ($e.find('option[value="'+cur+'"]').length) $e.val(cur); else $e.val('');
-  }
-  $c.on('change', filter); filter();
-})();
-</script>
+{% block scripts %}{% load static %}
+<script src="{% static 'main/js/customer_picker.js' %}"></script>
+<script src="{% static 'main/js/repair_register.js' %}"></script>
 {% endblock %}

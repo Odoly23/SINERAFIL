@@ -55,7 +55,7 @@ Tabel no kolun tuir ERD (10 tabel). Kolun **tambahan** (la iha iha ERD, presiza 
 | `user` | id, username, password, role | ★ full_name, ★ is_active |
 | `activity_log` | id, user_id (FK), action, created_at | — |
 | `customer` | id, name, phone | — |
-| `equipment` | id, customer_id (FK), name, serial_number | ★ plate (plaka) |
+| `equipment` | id, customer_id (FK), name, serial_number | ★ plate (plaka, opsionál) |
 | `category` | id, name | — |
 | `supplier` | id, name, phone | — |
 | `part` | id, sku, name, category_id (FK), supplier_id (FK), stock, minimum_stock, purchase_price | ★ selling_price (folin faan, default ba `unit_price`) |
@@ -91,6 +91,17 @@ part 1—N repair_part · part 1—N stock_movement. Teste `SchemaTests` verifik
 Pájina detallu reparasaun hatudu *stepper* 6 etapa (verde = remata, mean = etapa atuál) no botaun ba etapa tuir mai.
 Ordem etapa sei loloos iha server (ex: labele uza pesa molok hili mekániku).
 
+## 👥 Kliente rihun-rihun (la uza dropdown)
+- **Rejistu reparasaun iha formuláriu ida de'it**: kasir *buka* kliente tuir **naran, telefone ka PLAKA/nu. rangka** (rezultadu
+  de'it 10, buka iha database ho index). Buka tuir plaka → kliente no ekipamentu hili automátiku (motór ne'ebé hanesan sai kór kinur).
+- **Plaka opsionál** (motór barak la iha plaka): ekipamentu de'it presiza *naran* (ex: Honda Beat — ho sugestaun lalais);
+  plaka no nu. rangka bele husik mamuk. Plaka (se prienxe) la bele hanesan ho ne'ebé iha ona.
+- **Kliente foun lalais**: la hetan? klik *Kliente foun* — naran no telefone **opsionál** (mamuk = `Kliente Jerál 0001`, 0002, …).
+  Kliente + ekipamentu + reparasaun rai hamutuk (transasaun ida), la presiza sai ba pájina seluk. Telefone ne'ebé iha ona → sistema hatudu naran na'in.
+- Kliente ne'ebé iha ona maibé ekipamentu foun? Hili kliente, depois hili *+ Ekipamentu foun* no hakerek naran.
+- Lista **Kliente, Ekipamentu, Reparasaun, Pesa, Movimentu, Activity Log, Faan** uza **paginasaun no buka iha server**
+  (25 kada pájina; query konstante) — teste ho kliente 4.000+: pájina lista/form < 0,1 detik no formuláriu la hatama kliente/ekipamentu iha HTML.
+
 ## 🛒 Kios (modulu tambahan) — faan sasán ho scanner QR/barcode
 Admin no kasir: menu **Kios**. Scanner USB (ex. Qoltec, mode keyboard: kódigu + Enter) bele lee **QR code** no barcode —
 scan **SKU** pesa, sasán tama iha karrinhu ho bip; ka buka tuir naran. Diskaun, **osan selu (cash USD) no osan fila** ho
@@ -109,7 +120,7 @@ detallu pesa: *Etiketa QR ×12*). Kole etiketa iha sasán, depois scan iha Kios.
 
 ## 🧪 Teste
 `python manage.py test` — kobre skema ERD, alur 6 etapa, stock automátiku, papél (admin/technician/owner), login,
-activity log, kios (scan, osan fila, anula, papél kasir) no PDF/etiketa.
+activity log, kios (scan, osan fila, anula, papél kasir), rejistu lalais (plaka opsionál, kliente foun, duplikadu) ho dadus rihun-rihun, no PDF/etiketa.
 
 ## 📝 Nota
 - Folin sosa husi Excel (Rupiah) konverte ba USD ho kursu `KURS_RUPIAH_PER_USD` (default 16000;

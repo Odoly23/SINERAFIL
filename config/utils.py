@@ -31,3 +31,12 @@ def next_number(model, field, prefix):
 			.order_by('-' + field).values_list(field, flat=True).first())
 	n = int(last.split('-')[-1]) + 1 if last else 1
 	return '%s%04d' % (prefix, n)
+
+
+def paginate(request, queryset, per_page=25):
+	"""Paginasaun iha server (ba lista ho dadus rihun-rihun). Hatudu `page_obj.elided` ba númeru pájina."""
+	from django.core.paginator import Paginator
+	paginator = Paginator(queryset, per_page)
+	page_obj = paginator.get_page(request.GET.get('page'))
+	page_obj.elided = list(paginator.get_elided_page_range(page_obj.number, on_each_side=1, on_ends=1))
+	return page_obj

@@ -19,8 +19,9 @@
               <a class="btn btn-sm btn-outline-warning" href="{% url 'part-list' %}?low=1"><i class="fa fa-exclamation-triangle"></i> Stock mínimu de'it</a>
             {% endif %}
           </div>
+          {% include 'main/list_search.html' with placeholder='Buka pesa: SKU / naran / kategoria / supplier...' %}
           <div class="table-responsive">
-            <table id="example1" class="table table-sm table-hover" style="width:100%">
+            <table id="example1" data-server="1" class="table table-sm table-hover" style="width:100%">
               <thead>
                 <tr>
                 <th data-priority="10000">#</th>
@@ -53,6 +54,7 @@
               </tbody>
             </table>
           </div>
+          {% include 'main/pagination.html' %}
         </div>
       </div>
     </div>

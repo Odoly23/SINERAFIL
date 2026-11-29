@@ -82,6 +82,10 @@
     $('#toggle-sidebar').on('click', function (e) { e.stopPropagation(); $('#sidebar').toggleClass('open'); });
     $('.page').on('click', function () { $('#sidebar').removeClass('open'); });
     $(function () {
+      if ($('#example1').data('server')) {      // lista ho paginasaun/buka iha server (dadus rihun-rihun)
+        $('#example1').DataTable({ responsive: true, paging: false, searching: false, info: false, ordering: false });
+        return;
+      }
       $('#example1').DataTable({
         responsive: true,
         pageLength: 15,

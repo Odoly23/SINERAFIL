@@ -1,9 +1,11 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from config.activity import log_activity
 from config.decorators import allowed_users
+from config.utils import paginate
 from users.forms import UserForm
 from users.models import ActivityLog, User
 
@@ -72,8 +74,13 @@ def reset_password(request, pk):
 @login_required
 @allowed_users(allowed_roles=['admin'])
 def activity_log(request):
+    q = request.GET.get('q', '').strip()
+    qs = ActivityLog.objects.select_related('user')
+    if q:
+        qs = qs.filter(Q(action__icontains=q) | Q(user__username__icontains=q) | Q(user__full_name__icontains=q))
+    page = paginate(request, qs, per_page=50)
     context = {
-        'objects': ActivityLog.objects.select_related('user')[:2000],
+        'objects': page, 'page_obj': page, 'q': q,
         'title': 'Log Atividade',
         'legend': 'Log Atividade Utilizadór',
         'link_antes': [{'link_name': "activity-log", 'link_text': "Log Atividade"}],

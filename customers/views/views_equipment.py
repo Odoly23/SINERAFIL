@@ -1,10 +1,11 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import ProtectedError
+from django.db.models import ProtectedError, Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from config.activity import log_activity
 from config.decorators import allowed_users
+from config.utils import paginate
 from customers.forms import EquipmentForm
 from customers.models import Equipment
 
@@ -16,8 +17,14 @@ LINK = [{'link_name': "equipment-list", 'link_text': "Dadus Ekipamentu (Equipmen
 @login_required
 @allowed_users(allowed_roles=ROLES_READ)
 def equipment_list(request):
+    q = request.GET.get('q', '').strip()
+    qs = Equipment.objects.select_related('customer')
+    if q:
+        qs = qs.filter(Q(name__icontains=q) | Q(plate__icontains=q) | Q(serial_number__icontains=q)
+                       | Q(customer__name__icontains=q) | Q(customer__phone__icontains=q))
+    page = paginate(request, qs.order_by('name'))
     context = {
-        'objects': Equipment.objects.select_related('customer'),
+        'objects': page, 'page_obj': page, 'q': q,
         'title': 'Dadus Ekipamentu (Equipment)',
         'legend': 'Dadus Ekipamentu (Equipment)',
         'link_antes': LINK,

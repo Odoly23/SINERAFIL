@@ -1,0 +1,35 @@
+<div class="customer-picker" data-search="{{ widget.search_url }}">
+  <input type="hidden" name="{{ widget.name }}" id="{{ widget.attrs.id }}" class="cp-id" value="{% if widget.customer %}{{ widget.customer.pk }}{% endif %}">
+  <input type="hidden" name="new_customer" class="cp-new-flag" value="{% if widget.new_open %}1{% endif %}">
+
+  <!-- kliente ne'ebé hili ona -->
+  <div class="cp-selected alert alert-success py-2 mb-2{% if not widget.customer %} d-none{% endif %}">
+    <button type="button" class="btn btn-sm btn-outline-secondary float-right cp-clear"><i class="fa fa-exchange-alt"></i> Troka</button>
+    <i class="fa fa-user-check"></i> <strong class="cp-name">{{ widget.customer.name }}</strong>
+    <small class="text-muted cp-phone">{{ widget.customer.phone }}</small>
+  </div>
+
+  <!-- buka -->
+  <div class="cp-finder{% if widget.customer or widget.new_open %} d-none{% endif %}">
+    <div class="position-relative">
+      <input type="search" class="form-control cp-search" autocomplete="off"
+             placeholder="Buka kliente: naran, telefone ka PLAKA motór ... (la hetan? klik 'Kliente foun')">
+      <div class="list-group cp-results pos-results" style="display:none"></div>
+    </div>
+    <button type="button" class="btn btn-sm btn-outline-maroon mt-2 cp-new-btn"><i class="fa fa-user-plus"></i> Kliente foun</button>
+  </div>
+
+  <!-- kliente foun: naran no telefone opsionál -->
+  <div class="cp-new card card-body py-2{% if not widget.new_open %} d-none{% endif %}">
+    <div class="d-flex justify-content-between align-items-center mb-1">
+      <strong><i class="fa fa-user-plus"></i> Kliente foun</strong>
+      <button type="button" class="btn btn-link btn-sm p-0 cp-cancel-new">Kansela</button>
+    </div>
+    <div class="form-row">
+      <div class="col-md-7 mb-1"><input type="text" name="new_customer_name" class="form-control form-control-sm" maxlength="120"
+           value="{{ widget.new_name }}" placeholder="Naran (opsionál — mamuk = Kliente Jerál)"></div>
+      <div class="col-md-5 mb-1"><input type="text" name="new_customer_phone" class="form-control form-control-sm" maxlength="30"
+           value="{{ widget.new_phone }}" placeholder="Telefone (opsionál)"></div>
+    </div>
+  </div>
+</div>

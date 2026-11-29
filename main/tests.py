@@ -373,6 +373,158 @@ class KiosTests(BaseCase):
         self.assertTrue(r.content.startswith(b'%PDF'))
 
 
+class QuickRegisterTests(BaseCase):
+    """Rejistu reparasaun lalais: kasir la presiza sai pájina, plaka opsionál, kliente rihun-rihun."""
+
+    def reg(self, user=None, **data):
+        self.login(user or self.cashier)
+        return self.client.post(reverse('repair-add'), data)
+
+    def test_existing_customer_new_equipment_without_plate(self):
+        r = self.reg(customer=self.customer.pk, equipment='', new_equipment_name='Yamaha Mio')
+        self.assertEqual(r.status_code, 302, getattr(r, 'context', None) and r.context['form'].errors)
+        rep = Repair.objects.get()
+        self.assertEqual((rep.customer, rep.equipment.name, rep.equipment.plate), (self.customer, 'Yamaha Mio', ''))
+        self.assertEqual(rep.equipment.customer, self.customer)
+        self.assertEqual(Customer.objects.count(), 1)
+
+    def test_new_customer_without_name_phone_or_plate(self):
+        r = self.reg(new_customer='1', new_customer_name='', new_customer_phone='', new_equipment_name='Honda Revo')
+        self.assertEqual(r.status_code, 302, getattr(r, 'context', None) and r.context['form'].errors)
+        rep = Repair.objects.get()
+        self.assertTrue(rep.customer.name.startswith('Kliente Jerál 000'))
+        self.assertEqual((rep.equipment.name, rep.equipment.plate, rep.equipment.customer), ('Honda Revo', '', rep.customer))
+        # kliente anónimu kaduak -> naran seluk (la hanesan)
+        self.reg(new_customer='1', new_equipment_name='Honda Beat')
+        names = list(Customer.objects.filter(name__startswith='Kliente Jerál').values_list('name', flat=True))
+        self.assertEqual(len(set(names)), 2)
+
+    def test_new_customer_with_name_phone_and_plate(self):
+        r = self.reg(new_customer='1', new_customer_name='Maria', new_customer_phone='7799', new_equipment_name='Vario',
+                     new_equipment_plate='dil 55', new_equipment_serial='MH999')
+        self.assertEqual(r.status_code, 302)
+        rep = Repair.objects.get()
+        self.assertEqual((rep.customer.name, rep.customer.phone, rep.equipment.plate, rep.equipment.serial_number),
+                         ('Maria', '7799', 'DIL 55', 'MH999'))
+
+    def test_existing_customer_and_equipment_still_works(self):
+        r = self.reg(customer=self.customer.pk, equipment=self.equipment.pk)
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual((Customer.objects.count(), Equipment.objects.count()), (1, 1))
+
+    def test_validation_errors_create_nothing(self):
+        cases = [
+            dict(),                                                                    # la hili kliente
+            dict(customer=self.customer.pk),                                           # la iha ekipamentu
+            dict(new_customer='1', new_customer_name='X'),                             # kliente foun, la iha ekipamentu
+            dict(new_customer='1', new_customer_phone='7700', new_equipment_name='A'),    # telefone uza ona (Joao)
+            dict(customer=self.customer.pk, new_equipment_name='B', new_equipment_plate='dil-1'),   # plaka iha ona
+        ]
+        for data in cases:
+            r = self.reg(**data)
+            self.assertEqual(r.status_code, 200, data)
+        self.assertEqual((Repair.objects.count(), Customer.objects.count(), Equipment.objects.count()), (0, 1, 1))
+        other = Customer.objects.create(name='Lain')
+        r = self.reg(customer=other.pk, equipment=self.equipment.pk)                   # ekipamentu la pertense
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(Repair.objects.count(), 0)
+
+    def test_technician_and_owner_cannot_register(self):
+        for u in (self.tech, self.owner):
+            self.assertEqual(self.reg(u, new_customer='1', new_equipment_name='A').status_code, 403)
+        self.assertEqual(Customer.objects.count(), 1)
+
+    def test_edit_preselects_and_changes(self):
+        rep = self.new_repair()
+        self.login(self.cashier)
+        page = self.client.get(reverse('repair-edit', args=[rep.pk]))
+        self.assertContains(page, 'value="%s"' % self.customer.pk)
+        self.assertContains(page, 'Honda Beat — DIL-1')
+
+    def test_equipment_form_with_new_customer(self):
+        self.login(self.cashier)
+        r = self.client.post(reverse('equipment-add'), {'new_customer': '1', 'new_customer_name': 'Baru', 'name': 'Supra',
+                                                         'plate': '', 'serial_number': ''})
+        self.assertEqual(r.status_code, 302, getattr(r, 'context', None) and r.context['form'].errors)
+        self.assertEqual(Equipment.objects.get(name='Supra').customer.name, 'Baru')
+        r = self.client.post(reverse('equipment-add'), {'name': 'Supra2'})
+        self.assertEqual(r.status_code, 200)         # la hili kliente
+
+
+class CustomerSearchTests(BaseCase):
+    def test_search_by_name_phone_plate(self):
+        c2 = Customer.objects.create(name='Maria da Costa', phone='7712345')
+        Equipment.objects.create(customer=c2, name='Vario', plate='DIL-777')
+        Equipment.objects.create(customer=c2, name='Supra', plate='')
+        self.login(self.cashier)
+        res = lambda q: self.client.get(reverse('customer-search'), {'q': q}).json()['results']
+        self.assertEqual([r['name'] for r in res('maria')], ['Maria da Costa'])
+        self.assertEqual([r['name'] for r in res('7712')], ['Maria da Costa'])
+        by_plate = res('dil-777')
+        self.assertEqual(by_plate[0]['name'], 'Maria da Costa')
+        self.assertEqual(by_plate[0]['match_equipment'], Equipment.objects.get(plate='DIL-777').pk)
+        self.assertIn('Supra — la iha plaka', [e['label'] for e in by_plate[0]['equipments']])
+        self.assertEqual(res('zzz-nada'), [])
+        self.assertEqual(len(res('')), 2)           # mamuk = kliente foun liu
+
+    def test_search_permissions(self):
+        for u in (self.tech, self.owner):
+            self.login(u)
+            self.assertEqual(self.client.get(reverse('customer-search')).status_code, 403)
+        self.login(self.admin)
+        self.assertEqual(self.client.get(reverse('customer-search')).status_code, 200)
+
+
+class ScaleTests(BaseCase):
+    """Kliente/ekipamentu/reparasaun rihun-rihun: lista paginadu, buka lalais, formuláriu la todan."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        customers = Customer.objects.bulk_create(
+            [Customer(name='Kliente %05d' % i, phone='77%06d' % i) for i in range(4000)])
+        Equipment.objects.bulk_create(
+            [Equipment(customer=c, name='Honda Beat', plate='DIL-%05d' % i, serial_number='MH%08d' % i)
+             for i, c in enumerate(customers)])
+        eq = list(Equipment.objects.all()[:600])
+        Repair.objects.bulk_create([Repair(repair_number='RPR-200001-%04d' % i, customer=e.customer, equipment=e)
+                                    for i, e in enumerate(eq)])
+
+    def test_lists_are_paginated_and_searchable(self):
+        self.login(self.cashier)
+        r = self.client.get(reverse('customer-list'))
+        self.assertEqual((len(r.context['objects']), r.context['page_obj'].paginator.count), (25, 4001))
+        self.assertEqual(len(self.client.get(reverse('customer-list') + '?page=3').context['objects']), 25)
+        r = self.client.get(reverse('customer-list'), {'q': 'DIL-03999'})              # buka tuir plaka
+        self.assertEqual([c.name for c in r.context['objects']], ['Kliente 03999'])
+        r = self.client.get(reverse('equipment-list'), {'q': 'MH00001234'})
+        self.assertEqual(r.context['page_obj'].paginator.count, 1)
+        r = self.client.get(reverse('repair-list'), {'q': 'Kliente 00042'})
+        self.assertEqual(r.context['page_obj'].paginator.count, 1)
+        self.assertEqual(self.client.get(reverse('repair-list')).context['page_obj'].paginator.count, 600)
+
+    def test_search_endpoint_is_limited_and_fast(self):
+        import time
+        self.login(self.cashier)
+        t = time.time()
+        res = self.client.get(reverse('customer-search'), {'q': 'Kliente 0'}).json()['results']
+        self.assertEqual(len(res), 10)
+        res = self.client.get(reverse('customer-search'), {'q': 'DIL-02500'}).json()['results']
+        self.assertEqual((res[0]['name'], len(res)), ('Kliente 02500', 1))
+        self.assertLess(time.time() - t, 3)
+
+    def test_register_form_does_not_render_thousands_of_options(self):
+        self.login(self.cashier)
+        html = self.client.get(reverse('repair-add')).content.decode()
+        self.assertLess(len(html), 80000)
+        self.assertLess(html.count('<option'), 120)       # ekipamentu/kliente la tama iha HTML
+
+    def test_query_count_per_list_page_is_small(self):
+        self.login(self.admin)
+        with self.assertNumQueries(5):
+            self.client.get(reverse('customer-list'))
+
+
 class ReportTests(BaseCase):
     def test_pdfs(self):
         rep = self.new_repair(Repair.COMPLETED, self.tech, 'x')
