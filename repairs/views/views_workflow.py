@@ -14,7 +14,7 @@ from repairs.utils import RepairError, add_part, can_operate, remove_part
 from inventory.models import Part
 from inventory.utils import StockError
 
-ROLES_WORK = ['admin']
+ROLES_WORK = ['admin', 'cashier']
 
 
 def _link(repair):
@@ -51,7 +51,7 @@ def repair_diagnose(request, pk):
 
 
 @login_required
-@allowed_users(allowed_roles=['admin'])
+@allowed_users(allowed_roles=ROLES_WORK)
 def repair_assign(request, pk):
     """Etapa 3: Assign Technician (bele troka molok reparasaun hahú)."""
     repair = get_object_or_404(Repair, pk=pk)

@@ -18,8 +18,8 @@ def can_view(user, repair):
 
 
 def can_operate(user, repair):
-    """Admin de'it mak isi etapa (diagnóstiku, mekániku, pesa, prosesu, remata). Mekániku = haree de'it."""
-    return get_role(user) == 'admin' and repair.status != Repair.COMPLETED
+    """Admin no kasir mak isi etapa (diagnóstiku, mekániku, pesa, prosesu, remata). Mekániku = haree de'it."""
+    return get_role(user) in ('admin', 'cashier') and repair.status != Repair.COMPLETED
 
 
 def can_edit(user, repair):

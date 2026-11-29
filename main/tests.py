@@ -86,8 +86,8 @@ class WorkflowTests(BaseCase):
         # 3 Assign Technician
         self.client.post(reverse('repair-assign', args=[rep.pk]), {'technician': self.tech.pk})
         rep.refresh_from_db(); self.assertEqual((rep.status, rep.technician), (Repair.ASSIGNED, self.tech))
-        # mekániku (haree de'it) labele isi etapa; kasir mós labele
-        for u in (self.tech, self.cashier):
+        # mekániku (haree de'it) no owner labele isi etapa
+        for u in (self.tech, self.owner):
             self.login(u)
             self.assertEqual(self.client.post(reverse('repair-part-add', args=[rep.pk]),
                                               {'part': self.part.pk, 'quantity': 3}).status_code, 403)
@@ -120,9 +120,30 @@ class WorkflowTests(BaseCase):
         self.assertEqual(r.status_code, 302)
         rep = Repair.objects.get()
         self.assertEqual(self.client.get(reverse('repair-edit', args=[rep.pk])).status_code, 200)
-        self.assertEqual(self.client.get(reverse('repair-diagnose', args=[rep.pk])).status_code, 403)
+        self.assertEqual(self.client.get(reverse('repair-diagnose', args=[rep.pk])).status_code, 200)   # kasir mós bele diagnóstiku
         self.login(self.tech)
         self.assertEqual(self.client.get(reverse('repair-add')).status_code, 403)
+
+    def test_cashier_can_run_every_step_to_completion(self):
+        """Kasir: rejistu (motór foun de'it) -> diagnóstiku -> hili mekániku -> pesa -> prosesu -> remata."""
+        self.login(self.cashier)
+        r = self.client.post(reverse('repair-add'), {'new_equipment_name': 'Honda Beat'})
+        self.assertEqual(r.status_code, 302, getattr(r, 'context', None) and r.context['form'].errors)
+        rep = Repair.objects.get()
+        self.client.post(reverse('repair-diagnose', args=[rep.pk]), {'diagnosis': 'Oli mesin'})
+        self.client.post(reverse('repair-assign', args=[rep.pk]), {'technician': self.tech.pk})
+        rep.refresh_from_db(); self.assertEqual((rep.status, rep.technician), (Repair.ASSIGNED, self.tech))
+        self.assertEqual(self.client.get(reverse('repair-part-search'), {'q': 'Piston'}).status_code, 200)
+        self.client.post(reverse('repair-part-add', args=[rep.pk]), {'part': self.part.pk, 'quantity': 2})
+        self.part.refresh_from_db(); self.assertEqual(self.part.stock, 8)
+        self.client.post(reverse('repair-start', args=[rep.pk]))
+        self.client.post(reverse('repair-complete', args=[rep.pk]), {'service_cost': '5'})
+        rep.refresh_from_db()
+        self.assertEqual((rep.status, rep.total), (Repair.COMPLETED, Decimal('29.00')))      # 2*12 + 5
+        page = self.client.get(reverse('repair-detail', args=[rep.pk]))
+        self.assertTrue(page.context['can_edit'] is False)                                    # remata -> loku
+        # kasir labele hamoos reparasaun (admin de'it)
+        self.assertEqual(self.client.post(reverse('repair-delete', args=[rep.pk])).status_code, 403)
 
     def test_remove_part_and_delete_restore_stock(self):
         rep = self.new_repair(Repair.ASSIGNED, self.tech, 'x')
@@ -161,9 +182,11 @@ class WorkflowTests(BaseCase):
         rep = self.new_repair(Repair.ASSIGNED, self.tech, 'x')
         self.client.post(reverse('repair-part-add', args=[rep.pk]), {'part': empty.pk, 'quantity': 1})
         self.assertEqual(rep.parts.count(), 0)
-        for u in (self.tech, self.cashier, self.owner):
+        for u in (self.tech, self.owner):
             self.login(u)
             self.assertEqual(self.client.get(reverse('repair-part-search')).status_code, 403)
+        self.login(self.cashier)
+        self.assertEqual(self.client.get(reverse('repair-part-search')).status_code, 200)
 
     def test_technician_only_own_repairs(self):
         rep = self.new_repair(Repair.ASSIGNED, self.tech, 'x')
@@ -429,6 +452,24 @@ class QuickRegisterTests(BaseCase):
         self.assertEqual(r.status_code, 200)
         self.assertEqual(Repair.objects.count(), 0)
 
+    def test_motor_only_creates_automatic_customer(self):
+        """'Isi motór de'it': kliente la presiza, plaka la presiza."""
+        r = self.reg(new_equipment_name='Honda Revo')
+        self.assertEqual(r.status_code, 302, getattr(r, 'context', None) and r.context['form'].errors)
+        rep = Repair.objects.get()
+        self.assertTrue(rep.customer.name.startswith('Kliente Jerál'))
+        self.assertEqual((rep.equipment.name, rep.equipment.plate, rep.equipment.customer), ('Honda Revo', '', rep.customer))
+
+    def test_new_motor_for_chosen_customer_and_selected_motor_derives_customer(self):
+        r = self.reg(customer=self.customer.pk, new_equipment_name='Yamaha Mio', new_equipment_plate='dil-9')
+        self.assertEqual(r.status_code, 302)
+        rep = Repair.objects.get()
+        self.assertEqual((rep.customer, rep.equipment.plate), (self.customer, 'DIL-9'))
+        # hili motór de'it (la hatudu kliente): kliente = na'in motór
+        r = self.reg(equipment=self.equipment.pk)
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(Repair.objects.latest('id').customer, self.customer)
+
     def test_technician_and_owner_cannot_register(self):
         for u in (self.tech, self.owner):
             self.assertEqual(self.reg(u, new_customer='1', new_equipment_name='A').status_code, 403)
@@ -438,8 +479,10 @@ class QuickRegisterTests(BaseCase):
         rep = self.new_repair()
         self.login(self.cashier)
         page = self.client.get(reverse('repair-edit', args=[rep.pk]))
-        self.assertContains(page, 'value="%s"' % self.customer.pk)
-        self.assertContains(page, 'Honda Beat — DIL-1')
+        self.assertContains(page, 'value="%s"' % self.equipment.pk)
+        self.assertContains(page, 'Honda Beat')
+        self.assertContains(page, 'DIL-1')
+        self.assertEqual(page.context['form'].fields['equipment'].widget.mode, 'motor')
 
     def test_equipment_form_with_new_customer(self):
         self.login(self.cashier)
@@ -449,6 +492,34 @@ class QuickRegisterTests(BaseCase):
         self.assertEqual(Equipment.objects.get(name='Supra').customer.name, 'Baru')
         r = self.client.post(reverse('equipment-add'), {'name': 'Supra2'})
         self.assertEqual(r.status_code, 200)         # la hili kliente
+
+
+class FinderTests(BaseCase):
+    def test_finder_by_plate_name_customer(self):
+        c2 = Customer.objects.create(name='Maria da Costa', phone='7712345')
+        Equipment.objects.create(customer=c2, name='Honda Vario', plate='DIL-777')
+        Equipment.objects.create(customer=c2, name='Yamaha Mio', plate='')
+        self.login(self.cashier)
+        get = lambda q: self.client.get(reverse('finder-search'), {'q': q}).json()
+        d = get('dil-777')
+        self.assertEqual([m['plate'] for m in d['motors']], ['DIL-777'])
+        self.assertEqual(d['motors'][0]['customer']['name'], 'Maria da Costa')
+        self.assertEqual([m['name'] for m in get('mio')['motors']], ['Yamaha Mio'])
+        d = get('maria')
+        self.assertEqual([c['name'] for c in d['customers']], ['Maria da Costa'])
+        self.assertEqual(len(d['customers'][0]['equipments']), 2)
+        d = get('7712')
+        self.assertEqual([c['name'] for c in d['customers']], ['Maria da Costa'])
+        self.assertEqual(get('zzz')['motors'], [])
+        self.assertEqual(len(get('')['motors']), 3)               # mamuk = motór foun liu
+        # plaka hanesan mai uluk
+        Equipment.objects.create(customer=c2, name='Beat', plate='DIL-7770')
+        self.assertEqual([m['plate'] for m in get('DIL-777')['motors']][:2], ['DIL-777', 'DIL-7770'])
+
+    def test_finder_permissions(self):
+        for u in (self.tech, self.owner):
+            self.login(u)
+            self.assertEqual(self.client.get(reverse('finder-search')).status_code, 403)
 
 
 class CustomerSearchTests(BaseCase):

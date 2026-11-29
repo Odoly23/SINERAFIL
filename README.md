@@ -42,8 +42,8 @@ Atu kria admin rasik: `python manage.py createsuperuser` (papél otomátiku `adm
 
 | Username | Role (kolun `user.role`) | Direitu asesu |
 |---|---|---|
-| `admin` | `admin` | Hotu: inventory (stock tama/sai), kategoria, supplier, kliente, ekipamentu, **isi hotu etapa reparasaun** (diagnóstiku, hili mekániku, pesa, prosesu, remata), kios, reports, utilizadór, activity log |
-| `kasir` | `cashier` | **Kios** (faan sasán) no istória faan rasik; **rejistu reparasaun** foun; kliente/ekipamentu; haree pesa-rezerva |
+| `admin` | `admin` | Hotu: inventory (stock tama/sai), kategoria, supplier, kliente, ekipamentu, **etapa reparasaun hotu**, hamoos reparasaun, kios + anula faan, reports, utilizadór, activity log |
+| `kasir` | `cashier` | **Kios** (faan sasán) no istória faan rasik; **etapa reparasaun hotu** (rejistu, diagnóstiku, hili mekániku, uza pesa, hahú, remata); kliente/ekipamentu; haree pesa-rezerva. La bele: stock tama/sai, hamoos reparasaun, anula faan, reports, utilizadór |
 | `zin`, `anata`, `abosa` | `technician` | **Haree de'it** reparasaun ne'ebé hili ba nia, pesa, kliente no ekipamentu |
 | `nain` | `owner` | Haree de'it (read-only): dashboard, stock, reparasaun, reports PDF |
 
@@ -81,26 +81,25 @@ part 1—N repair_part · part 1—N stock_movement. Teste `SchemaTests` verifik
 | → Stock In / Stock Out → Update Stock Quantity | menu *Stock In / Out*: movimentu `in`/`out` atualiza `part.stock` (stock labele negativu) |
 | Repair Management → Customer and Equipment Data | menu *Customer Data* no *Equipment Data* |
 | → Register New Repair | *Repairs → Reparasaun Foun* (etapa 1, admin ka kasir) |
-| → Damage Diagnosis | etapa 2: kolun `diagnosis` |
-| → Assign Technician | etapa 3: `repair.technician` (admin) |
-| → Spare Parts Usage → Automatic Stock Update | etapa 4 (admin): buka pesa → badge **HABIS** (la bele hili) / *Stock mínimu* / *Stock N*; kuantidade > stock = peringatan no butaun la ativu; `repair_part` + movimentu `out` automátiku (hasai = stock fila fali) |
-| → Repair Process | etapa 5: admin hahú prosesu |
-| → Confirm Completion | etapa 6: konfirma remata + `service_cost`; reparasaun sai *locked* |
+| → Damage Diagnosis | etapa 2 (admin ka kasir): kolun `diagnosis` |
+| → Assign Technician | etapa 3 (admin ka kasir): `repair.technician` |
+| → Spare Parts Usage → Automatic Stock Update | etapa 4 (admin ka kasir): buka pesa → badge **HABIS** (la bele hili) / *Stock mínimu* / *Stock N*; kuantidade > stock = peringatan no butaun la ativu; `repair_part` + movimentu `out` automátiku (hasai = stock fila fali) |
+| → Repair Process | etapa 5: admin ka kasir hahú prosesu |
+| → Confirm Completion | etapa 6 (admin ka kasir): konfirma remata + `service_cost`; reparasaun sai *locked* |
 | → Reports → Finish | menu *Reports (PDF)*: stock, movimentu stock, reparasaun/finanseiru; invoice PDF kada reparasaun |
 
 Pájina detallu reparasaun hatudu *stepper* 6 etapa (verde = remata, mean = etapa atuál) no botaun ba etapa tuir mai.
 Ordem etapa sei loloos iha server (ex: labele uza pesa molok hili mekániku).
 
-## 👥 Kliente rihun-rihun (la uza dropdown)
-- **Rejistu reparasaun iha formuláriu ida de'it**: kasir *buka* kliente tuir **naran, telefone ka PLAKA/nu. rangka** (rezultadu
-  de'it 10, buka iha database ho index). Buka tuir plaka → kliente no ekipamentu hili automátiku (motór ne'ebé hanesan sai kór kinur).
-- **Plaka opsionál** (motór barak la iha plaka): ekipamentu de'it presiza *naran* (ex: Honda Beat — ho sugestaun lalais);
-  plaka no nu. rangka bele husik mamuk. Plaka (se prienxe) la bele hanesan ho ne'ebé iha ona.
-- **Kliente foun lalais**: la hetan? klik *Kliente foun* — naran no telefone **opsionál** (mamuk = `Kliente Jerál 0001`, 0002, …).
-  Kliente + ekipamentu + reparasaun rai hamutuk (transasaun ida), la presiza sai ba pájina seluk. Telefone ne'ebé iha ona → sistema hatudu naran na'in.
-- Kliente ne'ebé iha ona maibé ekipamentu foun? Hili kliente, depois hili *+ Ekipamentu foun* no hakerek naran.
-- Lista **Kliente, Ekipamentu, Reparasaun, Pesa, Movimentu, Activity Log, Faan** uza **paginasaun no buka iha server**
-  (25 kada pájina; query konstante) — teste ho kliente 4.000+: pájina lista/form < 0,1 detik no formuláriu la hatama kliente/ekipamentu iha HTML.
+## 👥 Rejistu motór-nian (kliente rihun-rihun, plaka opsionál)
+Formuláriu *Register New Repair* **motór-centric** (hotu iha pájina ida de'it, la uza dropdown):
+1. **Hakerek PLAKA ka naran motór** → hili motór husi lista (rezultadu 8 de'it, plaka hanesan mai uluk). **Kliente tuir automátiku** (na'in motór).
+2. **Hakerek naran/telefone kliente** → hili kliente → hili ninia motór (butaun) ka *+ Motór foun*.
+3. **Motór foun de'it**: la hetan? klik *Motór foun* — plaka (se hakerek plaka) prienxe automátiku; **de'it naran motór mak obrigatóriu**
+   (sugestaun: Honda Beat…); plaka no nu. rangka opsionál. **Kliente la presiza**: sistema kria `Kliente Jerál 0001`, `0002`, …
+   (bele tau naran/telefone kliente se hakarak; telefone/plaka ne'ebé iha ona → sistema hatudu naran na'in).
+Kliente + motór + reparasaun rai hamutuk (transasaun ida). Lista **Kliente, Ekipamentu, Reparasaun, Pesa, Movimentu, Activity Log, Faan**
+uza **paginasaun no buka iha server** (25 kada pájina); teste ho kliente 4.000+: pájina < 0,1 detik no formuláriu la hatama kliente/motór iha HTML.
 
 ## 🛒 Kios (modulu tambahan) — faan sasán ho scanner QR/barcode
 Admin no kasir: menu **Kios**. Scanner USB (ex. Qoltec, mode keyboard: kódigu + Enter) bele lee **QR code** no barcode —

@@ -45,7 +45,7 @@
             {% elif can_operate and obj.diagnosis %}
               <a href="{% url 'repair-diagnose' obj.pk %}" class="btn btn-sm btn-outline-secondary"><i class="fa fa-search"></i> Edita Diagnóstiku</a>
             {% endif %}
-            {% if is_admin and obj.status == 'diagnosed' or is_admin and obj.status == 'assigned' %}
+            {% if can_operate and obj.status == 'diagnosed' or can_operate and obj.status == 'assigned' %}
               <a href="{% url 'repair-assign' obj.pk %}" class="btn btn-sm {% if obj.status == 'diagnosed' %}btn-blood{% else %}btn-outline-secondary{% endif %}"><i class="fa fa-user-cog"></i> {% if obj.status == 'diagnosed' %}3. Hili Mekániku{% else %}Troka Mekániku{% endif %}</a>
             {% endif %}
             {% if can_operate and obj.status == 'assigned' %}

@@ -5,18 +5,19 @@ from django.utils.html import escape
 from crispy_forms.layout import Div, HTML, Row, Column
 
 from config.forms import bootstrap_widgets, make_helper
-from customers.models import Equipment
+from customers.models import Customer, Equipment
 from customers.quick import new_customer_from, new_customer_requested, phone_owner, plate_owner
-from customers.widgets import CustomerPickerWidget
+from customers.widgets import MotorFinderWidget
 from inventory.models import Part
 from repairs.models import Repair
 from users.models import User
 
 
 class RepairForm(forms.ModelForm):
-    """Etapa 1: Register New Repair (Customer and Equipment Data) — hotu iha formuláriu ida:
-    buka kliente (naran/telefone/plaka) ka kria kliente foun; ekipamentu hili ka hakerek foun."""
-    new_equipment_name = forms.CharField(label='Naran ekipamentu (motór) foun', required=False, max_length=120,
+    """Etapa 1: Register New Repair — motór-centric, hotu iha formuláriu ida:
+    (a) hakerek plaka -> hili motór (kliente tuir automátiku); (b) hili kliente -> hili ninia motór;
+    (c) motór foun de'it (naran motór mak obrigatóriu; plaka, nu. rangka no kliente opsionál)."""
+    new_equipment_name = forms.CharField(label='Naran motór (ekipamentu)', required=False, max_length=120,
                                          widget=forms.TextInput(attrs={'list': 'equip-names', 'placeholder': 'ex: Honda Beat'}))
     new_equipment_plate = forms.CharField(label='Plaka (opsionál)', required=False, max_length=20)
     new_equipment_serial = forms.CharField(label='Nu. rangka / mesin (opsionál)', required=False, max_length=60)
@@ -24,33 +25,46 @@ class RepairForm(forms.ModelForm):
     class Meta:
         model = Repair
         fields = ['customer', 'equipment']
-        widgets = {'customer': CustomerPickerWidget()}
+        widgets = {'equipment': MotorFinderWidget()}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         bootstrap_widgets(self)
         self.fields['customer'].required = False
         self.fields['equipment'].required = False
-        self.fields['equipment'].empty_label = '+ Ekipamentu foun (hakerek iha kraik)'
-        # la hatudu ekipamentu rihun-rihun: de'it ne'ebé relevante (JS sei prienxe tuir kliente)
+        self.fields['equipment'].label = 'Motór / Kliente'
+        w = self.fields['equipment'].widget
+        w.new_name, w.new_phone = '', ''
+        equipment = customer = None
         if self.is_bound:
-            w = self.fields['customer'].widget
-            w.new_open = new_customer_requested(self.data)
             w.new_name = self.data.get('new_customer_name', '')
             w.new_phone = self.data.get('new_customer_phone', '')
-            eq = self.data.get('equipment', '')
-            eq_qs = Equipment.objects.filter(pk=eq) if str(eq).isdigit() else Equipment.objects.none()
+            eq, cu = self.data.get('equipment', ''), self.data.get('customer', '')
+            equipment = Equipment.objects.select_related('customer').filter(pk=eq).first() if str(eq).isdigit() else None
+            customer = Customer.objects.filter(pk=cu).first() if str(cu).isdigit() else None
+            if equipment:
+                customer = equipment.customer
+            has_new = any(self.data.get(k) for k in ('new_equipment_name', 'new_equipment_plate', 'new_equipment_serial'))
+            if new_customer_requested(self.data):
+                w.mode = 'newcustomer'
+            elif equipment:
+                w.mode = 'motor'
+            elif has_new:
+                w.mode = 'newmotor'
+            elif customer:
+                w.mode = 'customer'
+            else:
+                w.mode = 'search'
         elif self.instance.pk:
-            eq_qs = Equipment.objects.filter(customer_id=self.instance.customer_id)
+            equipment, customer, w.mode = self.instance.equipment, self.instance.customer, 'motor'
         else:
-            eq_qs = Equipment.objects.none()
-        self.fields['equipment'].queryset = eq_qs
+            w.mode = 'search'
+        w.equipment, w.customer = equipment, customer
         names = (Equipment.objects.values('name').annotate(n=Count('id')).order_by('-n')[:60])
         datalist = '<datalist id="equip-names">%s</datalist>' % ''.join(
             '<option value="%s">' % escape(x['name']) for x in names)
         self.helper = make_helper(
-            Row(Column('customer', css_class='form-group col-md-12 mb-2')),
-            Row(Column('equipment', css_class='form-group col-md-6 mb-2')),
+            Row(Column('equipment', css_class='form-group col-md-12 mb-2')),
             Div(
                 Row(
                     Column('new_equipment_name', css_class='form-group col-md-4 mb-2'),
@@ -64,34 +78,36 @@ class RepairForm(forms.ModelForm):
 
     def clean(self):
         data = super().clean()
-        is_new = new_customer_requested(self.data)
-        customer = None if is_new else data.get('customer')
-        equipment = None if is_new else data.get('equipment')
-        if is_new:
-            owner = phone_owner((self.data.get('new_customer_phone') or '').strip())
-            if owner:
-                self.add_error('customer', "Telefone ne'e uza ona husi %s — buka no hili kliente ne'e." % owner.name)
-        elif not customer:
-            self.add_error('customer', 'Hili kliente husi lista ka klik "Kliente foun".')
-        if customer and equipment and equipment.customer_id != customer.pk:
-            self.add_error('equipment', "Ekipamentu ne'e la pertense ba kliente ne'ebé hili.")
+        new_customer = new_customer_requested(self.data)
+        equipment = data.get('equipment')
+        customer = None if new_customer else data.get('customer')
         name = (data.get('new_equipment_name') or '').strip()
         plate = (data.get('new_equipment_plate') or '').strip().upper()
-        if not equipment and not name and (customer or is_new):
-            self.add_error('new_equipment_name', 'Hakerek naran ekipamentu (ex: Honda Beat) ka hili husi lista.')
-        if not equipment and plate:
-            other = plate_owner(plate)
-            if other:
-                self.add_error('new_equipment_plate', 'Plaka %s iha ona: %s (%s).' % (plate, other.name, other.customer.name))
-        self._is_new, self._customer, self._equipment = is_new, customer, equipment
+        if equipment:
+            # motór ne'ebé iha ona: kliente = na'in motór nian
+            if customer and customer.pk != equipment.customer_id:
+                self.add_error('equipment', "Motór ne'e la pertense ba kliente ne'ebé hili.")
+            customer, new_customer = equipment.customer, False
+        else:
+            if not name:
+                self.add_error('new_equipment_name', 'Hili motór husi lista ka hakerek naran motór foun (ex: Honda Beat).')
+            if plate:
+                other = plate_owner(plate)
+                if other:
+                    self.add_error('new_equipment_plate', 'Plaka %s iha ona: %s (%s) — buka plaka ne\'e no hili.' % (plate, other.name, other.customer.name))
+            if new_customer:
+                owner = phone_owner((self.data.get('new_customer_phone') or '').strip())
+                if owner:
+                    self.add_error('equipment', "Telefone ne'e uza ona husi %s — buka kliente ne'e no hili." % owner.name)
+        self._new_customer, self._customer, self._equipment = new_customer, customer, equipment
         return data
 
     def save(self, commit=True):
         d = self.cleaned_data
         with transaction.atomic():
             customer = self._customer
-            if self._is_new:
-                customer = new_customer_from(self.data)
+            if customer is None:           # kliente foun ka otomátiku ('Kliente Jerál 0001')
+                customer = new_customer_from(self.data if self._new_customer else {})
                 customer.save()
             equipment = self._equipment
             if not equipment:

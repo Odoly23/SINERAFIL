@@ -1,0 +1,46 @@
+<div class="motor-finder" data-url="{{ widget.finder_url }}" data-mode="{{ widget.mode }}">
+  <input type="hidden" name="{{ widget.name }}" id="id_equipment" class="mf-equipment" value="{% if widget.equipment %}{{ widget.equipment.pk }}{% endif %}">
+  <input type="hidden" name="customer" id="id_customer" class="mf-customer" value="{% if widget.customer %}{{ widget.customer.pk }}{% endif %}">
+  <input type="hidden" name="new_customer" class="mf-new-flag" value="{% if widget.mode == 'newcustomer' %}1{% endif %}">
+
+  <!-- motór ne'ebé hili ona (kliente tuir) -->
+  <div class="mf-selected alert alert-success py-2 mb-2 d-none">
+    <button type="button" class="btn btn-sm btn-outline-secondary float-right mf-clear"><i class="fa fa-exchange-alt"></i> Troka</button>
+    <div><i class="fa fa-motorcycle"></i> <strong class="mf-motor">{{ widget.equipment.name }}</strong>
+      <span class="badge badge-light border mf-plate">{{ widget.equipment.plate|default:"la iha plaka" }}</span></div>
+    <div class="small"><i class="fa fa-user"></i> <span class="mf-cname">{{ widget.customer.name }}</span> <span class="text-muted mf-cphone">{{ widget.customer.phone }}</span></div>
+  </div>
+
+  <!-- kliente hili ona: hili motór ka motór foun -->
+  <div class="mf-pick alert alert-info py-2 mb-2 d-none">
+    <button type="button" class="btn btn-sm btn-outline-secondary float-right mf-clear"><i class="fa fa-exchange-alt"></i> Troka</button>
+    <div><i class="fa fa-user-check"></i> Kliente: <strong class="mf-pname">{{ widget.customer.name }}</strong></div>
+    <div class="mt-1">Hili motór: <span class="mf-chips"></span>
+      <button type="button" class="btn btn-sm btn-outline-maroon mf-newmotor"><i class="fa fa-plus"></i> Motór foun</button></div>
+  </div>
+
+  <!-- motór foun -->
+  <div class="mf-newinfo alert alert-warning py-2 mb-2 d-none">
+    <button type="button" class="btn btn-sm btn-outline-secondary float-right mf-clear"><i class="fa fa-times"></i> Kansela</button>
+    <div><i class="fa fa-motorcycle"></i> <strong>Motór foun</strong> — hakerek iha kraik (de'it <em>naran motór</em> mak obrigatóriu).</div>
+    <div class="small mt-1"><i class="fa fa-user"></i> Kliente: <strong class="mf-newcust-label">Kliente Jerál (otomátiku)</strong>
+      <a href="#" class="ml-2 mf-addcust">Tau naran/telefone kliente (opsionál)</a></div>
+  </div>
+  <div class="mf-newcust card card-body py-2 mb-2 d-none">
+    <div class="d-flex justify-content-between align-items-center mb-1"><strong><i class="fa fa-user-plus"></i> Kliente foun (opsionál)</strong>
+      <a href="#" class="small mf-removecust">Hasai</a></div>
+    <div class="form-row">
+      <div class="col-md-7 mb-1"><input type="text" name="new_customer_name" class="form-control form-control-sm" maxlength="120" value="{{ widget.new_name }}" placeholder="Naran (mamuk = Kliente Jerál)"></div>
+      <div class="col-md-5 mb-1"><input type="text" name="new_customer_phone" class="form-control form-control-sm" maxlength="30" value="{{ widget.new_phone }}" placeholder="Telefone (opsionál)"></div>
+    </div>
+  </div>
+
+  <!-- buka -->
+  <div class="mf-finder">
+    <div class="position-relative">
+      <input type="search" class="form-control mf-search" autocomplete="off"
+             placeholder="Hakerek PLAKA ka naran motór (ka naran / telefone kliente) ...">
+      <div class="list-group mf-results pos-results" style="display:none"></div>
+    </div>
+  </div>
+</div>
