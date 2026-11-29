@@ -8,8 +8,8 @@ from config.decorators import allowed_users
 from customers.forms import CustomerForm
 from customers.models import Customer
 
-ROLES_READ = ['admin', 'technician', 'owner']
-ROLES_WRITE = ['admin', 'technician']
+ROLES_READ = ['admin', 'technician', 'owner', 'cashier']
+ROLES_WRITE = ['admin', 'cashier']
 LINK = [{'link_name': "customer-list", 'link_text': "Dadus Kliente (Customer)"}]
 
 

@@ -1,10 +1,12 @@
 from django.contrib.auth.decorators import login_required
+from django.db.models import F
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
 
 from config.activity import log_activity
 from config.decorators import allowed_users
 from inventory.models import Part, StockMovement
+from kios.models import Sale
 from repairs.models import Repair
 from repairs.utils import can_view
 from report import pdf
@@ -51,13 +53,33 @@ def reports(request):
     repairs = (Repair.objects.filter(status=Repair.COMPLETED, created_at__date__range=(d1, d2))
                .select_related('customer', 'equipment', 'technician').prefetch_related('parts__part')
                .order_by('created_at', 'id'))
-    return pdf_response(pdf.repair_report(repairs, d1, d2), 'relatoriu-reparasaun.pdf', download)
+    sales = (Sale.objects.filter(status=Sale.COMPLETED, created_at__date__range=(d1, d2))
+             .select_related('cashier').prefetch_related('items__part').order_by('created_at'))
+    return pdf_response(pdf.repair_report(repairs, d1, d2, sales), 'relatoriu-reparasaun.pdf', download)
 
 
 @login_required
-@allowed_users(allowed_roles=['admin', 'technician', 'owner'])
+@allowed_users(allowed_roles=['admin', 'technician', 'owner', 'cashier'])
 def repair_invoice(request, pk):
     r = get_object_or_404(Repair.objects.select_related('customer', 'equipment', 'technician'), pk=pk)
     if not can_view(request.user, r):
         return render(request, 'auth/404.html', status=403)
     return pdf_response(pdf.repair_invoice(r), 'invoice-%s.pdf' % r.repair_number, bool(request.GET.get('download')))
+
+
+@login_required
+@allowed_users(allowed_roles=['admin'])
+def part_labels(request):
+    """PDF etiketa QR/Code128 husi SKU: pesa hotu (default) ka pesa ida ho `?pk=<id>&n=<kópia>`; `?type=code128`."""
+    qs = Part.objects.order_by('name')
+    copies = 1
+    if request.GET.get('pk'):
+        qs = qs.filter(pk=request.GET['pk'])
+        try:
+            copies = min(max(int(request.GET.get('n', 1)), 1), 80)
+        except ValueError:
+            copies = 1
+    elif request.GET.get('low'):
+        qs = qs.filter(stock__lte=F('minimum_stock'))
+    kind = 'code128' if request.GET.get('type') == 'code128' else 'qr'
+    return pdf_response(pdf.part_labels(list(qs), copies, kind), 'etiketa-%s.pdf' % kind, bool(request.GET.get('download')))

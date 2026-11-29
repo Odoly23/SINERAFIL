@@ -8,9 +8,9 @@ from config.auth_utils import get_role
 from config.decorators import allowed_users
 from repairs.forms import AddPartForm, RepairForm
 from repairs.models import Repair
-from repairs.utils import can_operate, can_view, restore_parts, workflow_steps
+from repairs.utils import can_edit, can_operate, can_view, restore_parts, workflow_steps
 
-ROLES_READ = ['admin', 'technician', 'owner']
+ROLES_READ = ['admin', 'technician', 'owner', 'cashier']
 LINK = [{'link_name': "repair-list", 'link_text': "Repair Management"}]
 
 
@@ -47,6 +47,7 @@ def repair_detail(request, pk):
         'obj': obj,
         'steps': workflow_steps(obj),
         'can_operate': operate,
+        'can_edit': can_edit(request.user, obj),
         'is_admin': role == 'admin',
         'can_use_parts': operate and obj.status in (Repair.ASSIGNED, Repair.IN_PROGRESS),
         'add_form': AddPartForm(),
@@ -58,7 +59,7 @@ def repair_detail(request, pk):
 
 
 @login_required
-@allowed_users(allowed_roles=['admin'])
+@allowed_users(allowed_roles=['admin', 'cashier'])
 def repair_add(request):
     """Etapa 1: Customer and Equipment Data -> Register New Repair."""
     if request.method == 'POST':
@@ -76,7 +77,7 @@ def repair_add(request):
 
 
 @login_required
-@allowed_users(allowed_roles=['admin'])
+@allowed_users(allowed_roles=['admin', 'cashier'])
 def repair_edit(request, pk):
     obj = get_object_or_404(Repair, pk=pk)
     if obj.status == Repair.COMPLETED:

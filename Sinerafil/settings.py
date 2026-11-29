@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     'inventory',
     'customers',
     'repairs',
+    'kios',
     'report',
 ]
 

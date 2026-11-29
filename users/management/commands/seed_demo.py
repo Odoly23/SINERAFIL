@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from customers.models import Customer, Equipment
 from inventory.models import Part
+from kios.utils import create_sale
 from repairs.models import Repair
 from repairs.utils import add_part
 from users.models import User
@@ -19,6 +20,7 @@ USERS = [
     ('anata', 'Anata', 'technician'),
     ('abosa', 'Abosa', 'technician'),
     ('nain', "Na'in Ofisina", 'owner'),
+    ('kasir', 'Kasir Kios', 'cashier'),
 ]
 CUSTOMERS = [
     ('João Soares', '77231001'), ('Maria da Costa', '77231002'), ('Abel Guterres', '77231003'),
@@ -78,9 +80,20 @@ class Command(BaseCommand):
             r.service_cost = rnd.choice([2, 3, 4.5, 5, 8, 12])
             r.status = Repair.COMPLETED
             r.save()
+        # faan kios demo (kasir)
+        import json
+        cashier = User.objects.get(username='kasir')
+        for _ in range(6):
+            stock_ok = list(Part.objects.filter(stock__gte=4, selling_price__lte=30).order_by('-stock')[:12])
+            chosen = rnd.sample(stock_ok, k=2)
+            cart = [{'part': p.pk, 'qty': rnd.randint(1, 2)} for p in chosen]
+            total = sum(p.selling_price * c['qty'] for p, c in zip(chosen, cart))
+            sale = create_sale(cashier, json.dumps(cart), '0', str(int(total) + 5), note='Demo')
+            sale.created_at = now - timedelta(days=rnd.randint(0, 40))
+            sale.save()
         if parts:   # hodi hatudu alerta stock mínimu
             low = Part.objects.get(pk=parts[0].pk)
             from inventory.utils import register_movement
             register_movement(low, 'out', low.stock - 1, note='Demo alerta stock')
         self.stdout.write(self.style.SUCCESS(
-            'Dadus demo kria ona. Login: admin / zin / anata / abosa / nain — password: %s' % PASSWORD))
+            'Dadus demo kria ona. Login: admin / zin / anata / abosa / nain / kasir — password: %s' % PASSWORD))

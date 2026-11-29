@@ -8,7 +8,7 @@ from config.decorators import allowed_users
 from inventory.forms import PartForm
 from inventory.models import Part
 
-ROLES_READ = ['admin', 'technician', 'owner']
+ROLES_READ = ['admin', 'technician', 'owner', 'cashier']
 LINK = [{'link_name': "part-list", 'link_text': "Spare Parts Data"}]
 
 

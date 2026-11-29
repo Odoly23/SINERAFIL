@@ -10,7 +10,7 @@
         </div>
         <div class="card-body">
           <div class="mb-2">
-            {% if role == "admin" %}<a class="btn btn-primary btn-sm" href="{% url 'repair-add' %}"><i class="fa fa-plus"></i> Reparasaun Foun</a>{% endif %}
+            {% if role == "admin" or role == "cashier" %}<a class="btn btn-primary btn-sm" href="{% url 'repair-add' %}"><i class="fa fa-plus"></i> Reparasaun Foun</a>{% endif %}
             <a class="btn btn-sm {% if not status %}btn-secondary{% else %}btn-outline-secondary{% endif %}" href="{% url 'repair-list' %}">Hotu</a>
             {% for key, label in status_choices %}
             <a class="btn btn-sm {% if status == key %}btn-maroon{% else %}btn-outline-secondary{% endif %}" href="?status={{ key }}">{{ label }}</a>

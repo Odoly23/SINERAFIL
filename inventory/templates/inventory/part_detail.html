@@ -20,6 +20,7 @@
           </table>
           {% if obj.is_low %}<div class="alert alert-warning py-2 small"><i class="fa fa-exclamation-triangle"></i> Stock to'o ona nível mínimu.</div>{% endif %}
           {% if role == "admin" %}<a href="{% url 'part-edit' obj.pk %}" class="btn btn-sm btn-warning"><i class="fa fa-edit"></i> Edita</a>{% endif %}
+          {% if role == "admin" %}<a href="{% url 'part-labels' %}?pk={{ obj.pk }}&n=12" target="_blank" class="btn btn-sm btn-outline-dark"><i class="fa fa-qrcode"></i> Etiketa QR ×12</a>{% endif %}
           <a href="{% url 'part-list' %}" class="btn btn-sm btn-secondary">Fila</a>
         </div>
       </div>

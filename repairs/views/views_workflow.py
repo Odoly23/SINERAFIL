@@ -1,17 +1,20 @@
 """Etapa reparasaun tuir flowchart: Diagnosis -> Assign -> Spare Parts -> Process -> Completion."""
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from config.activity import log_activity
 from config.decorators import allowed_users
 from repairs.forms import AddPartForm, AssignForm, CompleteForm, DiagnosisForm
 from repairs.models import Repair, RepairPart
 from repairs.utils import RepairError, add_part, can_operate, remove_part
+from inventory.models import Part
 from inventory.utils import StockError
 
-ROLES_WORK = ['admin', 'technician']
+ROLES_WORK = ['admin']
 
 
 def _link(repair):
@@ -139,3 +142,19 @@ def repair_complete(request, pk):
         messages.success(request, 'Reparasaun remata ona. Invoice/nota bele print.')
         return redirect('repair-detail', pk=pk)
     return _step_page(request, repair, form, 'Confirm Completion — %s' % repair.repair_number)
+
+
+@login_required
+@allowed_users(allowed_roles=ROLES_WORK)
+@require_GET
+def part_search(request):
+    """Buka pesa (naran/SKU) ba Spare Parts Usage; hatudu stock no badge HABIS bainhira stock = 0."""
+    q = request.GET.get('q', '').strip()
+    qs = Part.objects.all()
+    if q:
+        qs = qs.filter(Q(name__icontains=q) | Q(sku__icontains=q))
+    results = [{
+        'id': p.pk, 'sku': p.sku, 'name': p.name, 'stock': p.stock, 'minimum': p.minimum_stock,
+        'price': str(p.selling_price), 'low': p.is_low, 'out': p.stock <= 0,
+    } for p in qs.order_by('-stock', 'name')[:15]]
+    return JsonResponse({'results': results})

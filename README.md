@@ -18,6 +18,7 @@ custom/             # CATEGORY no SUPPLIER
 main/               # Login (Start), layout/sidebar/navbar, static (vendor offline)
 users/              # USER (ho role) no ACTIVITY_LOG
 inventory/          # PART no STOCK_MOVEMENT (+ import_excel)
+kios/               # Kios: faan sasán (modulu tambahan), scan QR, struk 80mm
 customers/          # CUSTOMER no EQUIPMENT
 repairs/            # REPAIR no REPAIR_PART (workflow reparasaun)
 report/             # Dashboard (grafiku) no Reports PDF
@@ -33,7 +34,7 @@ pip install -r requirements.txt
 cp .env.example .env                                     # opsionál
 python manage.py migrate
 python manage.py import_excel      # impor 129 pesa-rezerva husi data/NOTA_DAVID_TILES-II.xlsx (opsionál)
-python manage.py seed_demo         # utilizadór demo + kliente/reparasaun ezemplu (opsionál)
+python manage.py seed_demo         # utilizadór demo (admin, kasir, mekániku, owner) + kliente/reparasaun ezemplu (opsionál)
 python manage.py runserver
 ```
 Loke http://127.0.0.1:8000/ (Start = System Login). Password hotu-hotu iha demo: `nerafil123`.
@@ -41,8 +42,9 @@ Atu kria admin rasik: `python manage.py createsuperuser` (papél otomátiku `adm
 
 | Username | Role (kolun `user.role`) | Direitu asesu |
 |---|---|---|
-| `admin` | `admin` | Hotu: inventory, kategoria, supplier, kliente, ekipamentu, rejistu/diagnóstiku/hili mekániku, reparasaun, reports, utilizadór, activity log |
-| `zin`, `anata`, `abosa` | `technician` | Haree pesa/kliente/ekipamentu; reparasaun *hili ba nia*: edita diagnóstiku, uza pesa, hahú prosesu, konfirma remata |
+| `admin` | `admin` | Hotu: inventory (stock tama/sai), kategoria, supplier, kliente, ekipamentu, **isi hotu etapa reparasaun** (diagnóstiku, hili mekániku, pesa, prosesu, remata), kios, reports, utilizadór, activity log |
+| `kasir` | `cashier` | **Kios** (faan sasán) no istória faan rasik; **rejistu reparasaun** foun; kliente/ekipamentu; haree pesa-rezerva |
+| `zin`, `anata`, `abosa` | `technician` | **Haree de'it** reparasaun ne'ebé hili ba nia, pesa, kliente no ekipamentu |
 | `nain` | `owner` | Haree de'it (read-only): dashboard, stock, reparasaun, reports PDF |
 
 ## 🗄️ Database = ERD dosen
@@ -61,6 +63,9 @@ Tabel no kolun tuir ERD (10 tabel). Kolun **tambahan** (la iha iha ERD, presiza 
 | `repair_part` | id, repair_id (FK), part_id (FK), quantity, unit_price | — |
 | `stock_movement` | id, part_id (FK), movement_type (`in`/`out`), quantity, created_at | ★ note |
 
+**Modulu tambahan (la iha iha ERD, la afeta 10 tabel leten):** `sale` (id, invoice_number, created_at, cashier_id→user,
+customer_id→customer, discount, paid, status, note) no `sale_item` (sale_id, part_id, quantity, unit_price, purchase_price) ba **Kios**.
+
 Relasaun: customer 1—N equipment · customer 1—N repair · equipment 1—N repair · user 1—N repair (*handles*) ·
 user 1—N activity_log (*creates*) · category 1—N part · supplier 1—N part · repair 1—N repair_part ·
 part 1—N repair_part · part 1—N stock_movement. Teste `SchemaTests` verifika naran tabel/kolun automátikamente.
@@ -75,25 +80,36 @@ part 1—N repair_part · part 1—N stock_movement. Teste `SchemaTests` verifik
 | Inventory Management → Spare Parts Data | menu *Spare Parts Data* (CRUD `part`; kategoria no supplier) |
 | → Stock In / Stock Out → Update Stock Quantity | menu *Stock In / Out*: movimentu `in`/`out` atualiza `part.stock` (stock labele negativu) |
 | Repair Management → Customer and Equipment Data | menu *Customer Data* no *Equipment Data* |
-| → Register New Repair | *Repairs → Reparasaun Foun* (etapa 1, admin) |
+| → Register New Repair | *Repairs → Reparasaun Foun* (etapa 1, admin ka kasir) |
 | → Damage Diagnosis | etapa 2: kolun `diagnosis` |
 | → Assign Technician | etapa 3: `repair.technician` (admin) |
-| → Spare Parts Usage → Automatic Stock Update | etapa 4: aumenta pesa → `repair_part` + movimentu `out` automátiku (hasai = stock fila fali) |
-| → Repair Process | etapa 5: mekániku hahú prosesu |
+| → Spare Parts Usage → Automatic Stock Update | etapa 4 (admin): buka pesa → badge **HABIS** (la bele hili) / *Stock mínimu* / *Stock N*; kuantidade > stock = peringatan no butaun la ativu; `repair_part` + movimentu `out` automátiku (hasai = stock fila fali) |
+| → Repair Process | etapa 5: admin hahú prosesu |
 | → Confirm Completion | etapa 6: konfirma remata + `service_cost`; reparasaun sai *locked* |
 | → Reports → Finish | menu *Reports (PDF)*: stock, movimentu stock, reparasaun/finanseiru; invoice PDF kada reparasaun |
 
 Pájina detallu reparasaun hatudu *stepper* 6 etapa (verde = remata, mean = etapa atuál) no botaun ba etapa tuir mai.
 Ordem etapa sei loloos iha server (ex: labele uza pesa molok hili mekániku).
 
+## 🛒 Kios (modulu tambahan) — faan sasán ho scanner QR/barcode
+Admin no kasir: menu **Kios**. Scanner USB (ex. Qoltec, mode keyboard: kódigu + Enter) bele lee **QR code** no barcode —
+scan **SKU** pesa, sasán tama iha karrinhu ho bip; ka buka tuir naran. Diskaun, **osan selu (cash USD) no osan fila** ho
+butaun lalais (Osan Pas, $1…$100); stock sai automátiku (`stock_movement` tipu `out`); **struk 80mm** (printer thermal)
+no **invoice PDF A5**; istória faan (kasir haree rasik nian; admin haree hotu no bele anula → stock fila fali).
+Faan tama iha relatóriu finanseiru no dashboard (rendimentu + lukru).
+
+**Etiketa QR**: *Spare Parts Data → Print Etiketa QR* (PDF A4, QR husi SKU + naran + folin; `?type=code128` ba barcode linear;
+detallu pesa: *Etiketa QR ×12*). Kole etiketa iha sasán, depois scan iha Kios.
+
 ## 🧮 Kálkulu
 - `Total reparasaun = service_cost + Σ (quantity × unit_price)`
 - `Lukru estimadu = service_cost + Σ ((unit_price − part.purchase_price) × quantity)`
-- Dashboard no relatóriu finanseiru uza de'it reparasaun ho status `completed`.
+- Faan kios: `Total = Σ (quantity × unit_price) − diskaun`; `Osan fila = osan selu − total`; `Lukru = Σ ((unit_price − purchase_price) × quantity) − diskaun`.
+- Dashboard no relatóriu finanseiru uza de'it reparasaun ho status `completed` no faan `completed`.
 
 ## 🧪 Teste
 `python manage.py test` — kobre skema ERD, alur 6 etapa, stock automátiku, papél (admin/technician/owner), login,
-activity log, no PDF.
+activity log, kios (scan, osan fila, anula, papél kasir) no PDF/etiketa.
 
 ## 📝 Nota
 - Folin sosa husi Excel (Rupiah) konverte ba USD ho kursu `KURS_RUPIAH_PER_USD` (default 16000;
@@ -101,4 +117,3 @@ activity log, no PDF.
 - Naran/enderesu/telefone ofisina iha kop PDF: troka iha `.env` (`SHOP_*`).
 - Tabel `user` la iha `last_login` (tuir ERD), no Django admin site la uza.
 - Molok produsaun: troka `SECRET_KEY`, `DEBUG=False`, `ALLOWED_HOSTS`, no `python manage.py collectstatic`.
-- Fitur Kios (faan sasán/scanner barcode) hasai tanba la iha iha ERD/flowchart; kódigu iha git history (commit `4ee4100`).

@@ -56,7 +56,7 @@
             {% endif %}
           </div>
           <a href="{% url 'repair-invoice' obj.pk %}" target="_blank" class="btn btn-sm btn-primary"><i class="fa fa-print"></i> Invoice PDF</a>
-          {% if is_admin and obj.status != 'completed' %}<a href="{% url 'repair-edit' obj.pk %}" class="btn btn-sm btn-warning"><i class="fa fa-edit"></i> Edita</a>{% endif %}
+          {% if can_edit %}<a href="{% url 'repair-edit' obj.pk %}" class="btn btn-sm btn-warning"><i class="fa fa-edit"></i> Edita</a>{% endif %}
           <a href="{% url 'repair-list' %}" class="btn btn-sm btn-secondary">Fila</a>
         </div>
       </div>
@@ -78,19 +78,35 @@
         </div>
         {% if can_use_parts %}
         <div class="card-footer bg-white">
-          <form method="post" action="{% url 'repair-part-add' obj.pk %}" class="form-row align-items-end">{% csrf_token %}
-            <div class="col-md-6 mb-2"><label class="small mb-0">{{ add_form.part.label }}</label>{{ add_form.part }}</div>
-            <div class="col-6 col-md-2 mb-2"><label class="small mb-0">{{ add_form.quantity.label }}</label>{{ add_form.quantity }}</div>
-            <div class="col-6 col-md-2 mb-2"><label class="small mb-0">Folin (USD)</label>{{ add_form.unit_price }}</div>
-            <div class="col-md-2 mb-2"><button class="btn btn-blood btn-block"><i class="fa fa-plus"></i></button></div>
-          </form>
+          <div id="part-picker" data-search="{% url 'repair-part-search' %}">
+            <form method="post" action="{% url 'repair-part-add' obj.pk %}">{% csrf_token %}
+              {{ add_form.part }}
+              <div class="position-relative mb-2">
+                <label class="small mb-0">Buka pesa (naran / SKU)</label>
+                <input type="search" id="part-search" class="form-control" autocomplete="off" placeholder="Hakerek naran ka SKU pesa... (badge HABIS = stock mamuk)">
+                <div id="part-results" class="list-group pos-results" style="display:none"></div>
+              </div>
+              <div id="part-info" class="alert alert-light border py-2 mb-2" style="display:none"></div>
+              <div class="form-row align-items-end">
+                <div class="col-6 col-md-3 mb-2"><label class="small mb-0">{{ add_form.quantity.label }}</label>{{ add_form.quantity }}</div>
+                <div class="col-6 col-md-5 mb-2"><label class="small mb-0">Folin (USD)</label>{{ add_form.unit_price }}</div>
+                <div class="col-md-4 mb-2"><button id="add-part-btn" class="btn btn-blood btn-block" disabled><i class="fa fa-plus"></i> Aumenta</button></div>
+              </div>
+              <div id="part-warn" class="alert alert-danger py-2" style="display:none"></div>
+            </form>
+          </div>
           <small class="text-muted">Folin mamuk = uza folin faan pesa nian. Stock sei redús bainhira aumenta pesa.</small>
         </div>
+        {% elif obj.status == 'registered' or obj.status == 'diagnosed' %}
+        <div class="card-footer bg-white small text-muted">Pesa bele uza depois mekániku hili (etapa 3).</div>
         {% elif obj.status != 'completed' %}
-        <div class="card-footer bg-white small text-muted">Pesa bele uza depois mekániku hili (etapa 3) no molok reparasaun remata.</div>
+        <div class="card-footer bg-white small text-muted">Admin mak isi pesa ne'ebé uza iha reparasaun ne'e.</div>
         {% endif %}
       </div>
     </div>
   </div>
 </div>
+{% endblock %}
+{% block scripts %}{% load static %}
+<script src="{% static 'main/js/part_picker.js' %}"></script>
 {% endblock %}

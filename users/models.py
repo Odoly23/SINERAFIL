@@ -24,10 +24,12 @@ class User(AbstractBaseUser):
     ADMIN = 'admin'
     TECHNICIAN = 'technician'
     OWNER = 'owner'
+    CASHIER = 'cashier'
     ROLE_CHOICES = [
         (ADMIN, 'Admin'),
         (TECHNICIAN, 'Mekániku (Technician)'),
         (OWNER, "Na'in Ofisina (Owner)"),
+        (CASHIER, 'Kasir (Cashier)'),
     ]
 
     username = models.CharField(max_length=150, unique=True, verbose_name='Naran utilizadór')

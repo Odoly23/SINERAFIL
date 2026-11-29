@@ -8,6 +8,10 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, A5, landscape
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import cm
+from reportlab.graphics import renderPDF
+from reportlab.graphics.barcode import code128
+from reportlab.graphics.barcode.qr import QrCodeWidget
+from reportlab.graphics.shapes import Drawing
 from reportlab.platypus import HRFlowable, Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 BLOOD = colors.HexColor('#8b0000')
@@ -129,7 +133,7 @@ def movement_report(qs, d1, d2, label):
     return _render(story)
 
 
-def repair_report(repairs, d1, d2):
+def repair_report(repairs, d1, d2, sales=()):
     """Relatóriu reparasaun (finanseiru): reparasaun ho status Remata iha períodu."""
     rows = [['Nú. Reparasaun', 'Data', 'Kliente', 'Ekipamentu', 'Mekániku', 'Pesa', 'Servisu', 'Total']]
     t_parts = t_service = t_profit = Decimal('0')
@@ -143,6 +147,9 @@ def repair_report(repairs, d1, d2):
         t_service += r.service_cost
         t_profit += r.profit
     rows.append(['', '', '', '', 'TOTÁL', usd(t_parts), usd(t_service), usd(t_parts + t_service)])
+    sales = list(sales)
+    t_sales = sum((x.total for x in sales), Decimal('0'))
+    t_sales_profit = sum((x.profit for x in sales), Decimal('0'))
     story = _header('Relatóriu Reparasaun (Finanseiru)',
                     'Períodu: %s – %s · Reparasaun ho status <b>Remata</b>: %d' % (
                         d1.strftime('%d/%m/%Y'), d2.strftime('%d/%m/%Y'), len(repairs)))
@@ -150,10 +157,14 @@ def repair_report(repairs, d1, d2):
                         align_right=(5, 6, 7), total_row=True, font=7))
     story.append(Paragraph('Rezumu', S_H))
     summary = [
-        ['Rendimentu pesa (unit_price x kuantidade)', usd(t_parts)],
+        ['Rendimentu pesa iha reparasaun (unit_price x kuantidade)', usd(t_parts)],
         ['Rendimentu ongkos servisu', usd(t_service)],
-        ['Rendimentu total', usd(t_parts + t_service)],
-        ['Lukru estimadu (ongkos servisu + folin faan - folin sosa pesa)', usd(t_profit)],
+        ['Rendimentu reparasaun', usd(t_parts + t_service)],
+        ['Rendimentu faan kios (%d faan)' % len(sales), usd(t_sales)],
+        ['Rendimentu total', usd(t_parts + t_service + t_sales)],
+        ['Lukru estimadu reparasaun (ongkos servisu + folin faan - folin sosa pesa)', usd(t_profit)],
+        ['Lukru faan kios', usd(t_sales_profit)],
+        ['Lukru estimadu total', usd(t_profit + t_sales_profit)],
     ]
     t = Table(summary, colWidths=[13 * cm, 4 * cm])
     t.setStyle(TableStyle([('GRID', (0, 0), (-1, -1), 0.3, GRID), ('FONTSIZE', (0, 0), (-1, -1), 9),
@@ -196,3 +207,91 @@ def repair_invoice(r):
                             ('LINEABOVE', (0, -1), (-1, -1), 0.8, MAROON)]))
     story += [tt, Spacer(1, 18), Paragraph('Obrigadu ba konfiansa ba ita-nia ofisina.', S_SUB)]
     return _render(story, pagesize=A5, margins=1.2 * cm)
+
+
+def sale_invoice(f):
+    """Invoice pagamentu faan kios (A5): sasán, total, osan selu no osan fila (USD)."""
+    story = _header('Invoice %s' % f.invoice_number)
+    info = [
+        ['Data', timezone.localtime(f.created_at).strftime('%d/%m/%Y %H:%M'), 'Status', f.get_status_display()],
+        ['Kliente', f.customer.name if f.customer else 'Kliente jerál', 'Kasir', f.cashier.display_name],
+    ]
+    t = Table(info, colWidths=[2 * cm, 4.8 * cm, 2 * cm, 3.2 * cm])
+    t.setStyle(TableStyle([('FONTSIZE', (0, 0), (-1, -1), 8.5),
+                           ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+                           ('FONTNAME', (2, 0), (2, -1), 'Helvetica-Bold'),
+                           ('BOTTOMPADDING', (0, 0), (-1, -1), 2), ('TOPPADDING', (0, 0), (-1, -1), 2)]))
+    story += [t, Spacer(1, 6)]
+    rows = [['Nu', 'Sasán', 'Kuant.', 'Folin', 'Subtotal']]
+    for i, it in enumerate(f.items.select_related('part'), 1):
+        rows.append([i, Paragraph(it.part.name, S_CELL), it.quantity, usd(it.unit_price), usd(it.subtotal)])
+    story.append(_table(rows, [0.8 * cm, 6.2 * cm, 1.3 * cm, 2 * cm, 2.2 * cm], align_right=(2, 3, 4)))
+    story.append(Spacer(1, 6))
+    tot = [['Subtotal', usd(f.subtotal)]]
+    if f.discount:
+        tot.append(['Diskaun', '- ' + usd(f.discount)])
+    tot += [['TOTÁL', usd(f.total)], ['Osan selu (cash)', usd(f.paid)], ['Osan fila', usd(f.change)]]
+    total_idx = 2 if f.discount else 1
+    tt = Table(tot, colWidths=[4.5 * cm, 3.2 * cm], hAlign='RIGHT')
+    tt.setStyle(TableStyle([('ALIGN', (1, 0), (1, -1), 'RIGHT'), ('FONTSIZE', (0, 0), (-1, -1), 9),
+                            ('FONTNAME', (0, total_idx), (-1, total_idx), 'Helvetica-Bold'),
+                            ('LINEABOVE', (0, total_idx), (-1, total_idx), 0.8, MAROON),
+                            ('FONTNAME', (0, -1), (-1, -1), 'Helvetica-Bold')]))
+    story += [tt, Spacer(1, 14)]
+    if f.status == 'void':
+        story.append(Paragraph('<font color="#8b0000"><b>FAAN ANULA ONA</b></font>', S_SUB))
+    story.append(Paragraph('Obrigadu ba ita-nia konfiansa.', S_SUB))
+    return _render(story, pagesize=A5, margins=1.2 * cm)
+
+
+def part_labels(parts, copies=1, kind='qr'):
+    """Etiketa pesa (A4, 3 kolun): QR code ka Code128 husi SKU + naran + folin. Batang hitam pekat ba scanner."""
+    from reportlab.lib.units import mm
+    from reportlab.pdfgen import canvas
+    buf = BytesIO()
+    c = canvas.Canvas(buf, pagesize=A4)
+    W, H = A4
+    cols, rows_n = (3, 9) if kind == 'code128' else (3, 8)
+    lw, lh = (W - 2 * cm) / cols, (H - 2 * cm) / rows_n
+    items = [p for p in parts for _ in range(max(1, copies))]
+    for i, p in enumerate(items):
+        pos = i % (cols * rows_n)
+        if i and pos == 0:
+            c.showPage()
+        x = 1 * cm + (pos % cols) * lw
+        y = H - 1 * cm - (pos // cols + 1) * lh
+        c.setStrokeColor(GRID)
+        c.setLineWidth(0.3)
+        c.rect(x + 2, y + 2, lw - 4, lh - 4)
+        c.setFillColor(colors.black)
+        if kind == 'code128':
+            bc = code128.Code128(p.sku, barHeight=0.85 * cm, barWidth=0.35 * mm)
+            scale = min(1.0, (lw - 14) / bc.width)
+            c.saveState()
+            c.translate(x + (lw - bc.width * scale) / 2, y + 0.55 * cm)
+            c.scale(scale, 1)
+            bc.drawOn(c, 0, 0)
+            c.restoreState()
+            c.setFont('Helvetica-Bold', 7.5)
+            c.drawCentredString(x + lw / 2, y + 0.22 * cm, p.sku)
+            text_y = y + lh - 0.42 * cm
+        else:
+            size = 2.1 * cm
+            qr = QrCodeWidget(p.sku, barLevel='M')
+            bx = qr.getBounds()
+            d = Drawing(size, size, transform=[size / (bx[2] - bx[0]), 0, 0, size / (bx[3] - bx[1]), 0, 0])
+            d.add(qr)
+            renderPDF.draw(d, c, x + 6, y + (lh - size) / 2 - 0.1 * cm)
+            c.setFont('Helvetica-Bold', 9)
+            c.drawString(x + size + 12, y + lh / 2 + 0.15 * cm, p.sku)
+            text_y = y + lh - 0.5 * cm
+        c.setFont('Helvetica', 6.5)
+        c.setFillColor(colors.black)
+        c.drawString(x + (6 if kind == 'code128' else 2.1 * cm + 12), text_y if kind == 'code128' else y + lh / 2 - 0.2 * cm,
+                     p.name[:30 if kind == 'code128' else 22])
+        c.setFont('Helvetica-Bold', 8.5)
+        c.setFillColor(BLOOD)
+        c.drawString(x + (6 if kind == 'code128' else 2.1 * cm + 12), (y + lh - 0.85 * cm) if kind == 'code128' else y + lh / 2 - 0.65 * cm,
+                     usd(p.selling_price))
+    c.save()
+    return buf.getvalue()

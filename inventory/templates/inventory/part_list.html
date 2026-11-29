@@ -11,7 +11,8 @@
         <div class="card-body">
           <div class="mb-2">
             {% if role == "admin" %}<a class="btn btn-primary btn-sm" href="{% url 'part-add' %}"><i class="fa fa-plus"></i> Aumenta</a>
-            <a class="btn btn-sm btn-success" href="{% url 'movement-add' %}"><i class="fa fa-exchange-alt"></i> Stock Tama / Sai</a>{% endif %}
+            <a class="btn btn-sm btn-success" href="{% url 'movement-add' %}"><i class="fa fa-exchange-alt"></i> Stock Tama / Sai</a>
+            <a class="btn btn-sm btn-outline-dark" href="{% url 'part-labels' %}" target="_blank" title="PDF etiketa QR ba pesa hotu"><i class="fa fa-qrcode"></i> Print Etiketa QR</a>{% endif %}
             {% if low %}
               <a class="btn btn-sm btn-outline-secondary" href="{% url 'part-list' %}">Haree hotu</a> <span class="badge badge-warning">Stock mínimu de'it</span>
             {% else %}

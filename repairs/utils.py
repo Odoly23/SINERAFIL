@@ -12,19 +12,19 @@ class RepairError(Exception):
 
 def can_view(user, repair):
     role = get_role(user)
-    if role in ('admin', 'owner'):
+    if role in ('admin', 'owner', 'cashier'):
         return True
     return role == 'technician' and repair.technician_id == user.pk
 
 
 def can_operate(user, repair):
-    """Admin: sempre (se seidauk remata). Mekániku: de'it reparasaun ne'ebé hili ba nia."""
-    if repair.status == Repair.COMPLETED:
-        return False
-    role = get_role(user)
-    if role == 'admin':
-        return True
-    return role == 'technician' and repair.technician_id == user.pk
+    """Admin de'it mak isi etapa (diagnóstiku, mekániku, pesa, prosesu, remata). Mekániku = haree de'it."""
+    return get_role(user) == 'admin' and repair.status != Repair.COMPLETED
+
+
+def can_edit(user, repair):
+    """Admin no kasir bele edita dadus rejistu (kliente/ekipamentu) molok remata."""
+    return get_role(user) in ('admin', 'cashier') and repair.status != Repair.COMPLETED
 
 
 def workflow_steps(repair):

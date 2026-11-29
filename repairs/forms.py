@@ -97,7 +97,7 @@ class CompleteForm(forms.ModelForm):
 
 class AddPartForm(forms.Form):
     """Etapa 4: Spare Parts Usage."""
-    part = forms.ModelChoiceField(label='Pesa', queryset=Part.objects.none())
+    part = forms.ModelChoiceField(label='Pesa', queryset=Part.objects.all(), widget=forms.HiddenInput)
     quantity = forms.IntegerField(label='Kuantidade', min_value=1, initial=1)
     unit_price = forms.DecimalField(label='Folin (USD) — husik mamuk = folin faan', required=False,
                                     min_value=0, max_digits=12, decimal_places=2)
@@ -105,6 +105,4 @@ class AddPartForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         bootstrap_widgets(self)
-        self.fields['part'].queryset = Part.objects.filter(stock__gt=0)
-        self.fields['part'].label_from_instance = (
-            lambda p: '%s — %s  (stock: %s, $ %s)' % (p.sku, p.name, p.stock, p.selling_price))
+        self.fields['part'].widget = forms.HiddenInput()

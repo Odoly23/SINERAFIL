@@ -9,11 +9,12 @@ from config.auth_utils import get_role
 from config.decorators import allowed_users
 from config.utils import first_day_of_month, month_start
 from inventory.models import Part
+from kios.models import Sale
 from repairs.models import Repair, RepairPart
 
 
 @login_required
-@allowed_users(allowed_roles=['admin', 'technician', 'owner'])
+@allowed_users(allowed_roles=['admin', 'technician', 'owner', 'cashier'])
 def dashboard(request):
     """Dashboard (flowchart: lori ba Inventory Management, Repair Management no Reports)."""
     role = get_role(request.user)
@@ -38,6 +39,10 @@ def dashboard(request):
             for r in done:
                 rev += r.total
                 lusru += r.profit
+            for sale in Sale.objects.filter(status=Sale.COMPLETED, created_at__date__gte=start,
+                                            created_at__date__lt=end).prefetch_related('items'):
+                rev += sale.total
+                lusru += sale.profit
             months.append(start.strftime('%m/%Y'))
             revenue.append(float(rev))
             profit.append(float(lusru))
