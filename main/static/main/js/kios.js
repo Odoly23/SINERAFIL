@@ -171,10 +171,10 @@
           try { sessionStorage.removeItem('kios_cart'); } catch (e) {}
           window.location.href = autoprint.checked ? r.d.struk_url : r.d.detail_url;
         } else {
-          beep(false); toast(r.d.error); payBtn.innerHTML = '<i class="fa fa-check"></i> Selu &amp; Print'; recalc();
+          beep(false); toast(r.d.error); payBtn.innerHTML = '<i class="fa fa-check"></i> Selu &amp; Imprime'; recalc();
         }
       })
-      .catch(function () { toast('Erru konexaun ba servidór.'); payBtn.innerHTML = '<i class="fa fa-check"></i> Selu &amp; Print'; recalc(); });
+      .catch(function () { toast('Erru konexaun ba servidór.'); payBtn.innerHTML = '<i class="fa fa-check"></i> Selu &amp; Imprime'; recalc(); });
   }
   payBtn.addEventListener('click', pay);
 

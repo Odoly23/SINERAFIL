@@ -664,7 +664,7 @@ class MarginTests(BaseCase):
         self.assertEqual((el['list_margin'], el['target'], el['meets_target']), (Decimal('20'), 32, False))
         self.assertEqual((e['stock_cost'], e['stock_sell'], e['stock_profit']), (Decimal('50'), Decimal('65'), Decimal('15')))
         self.assertEqual((el['stock_cost'], el['stock_sell'], el['stock_profit']), (Decimal('40'), Decimal('48'), Decimal('8')))
-        self.assertIn('Tanpa kategoria', rows)                                # pesa P1 la iha kategoria
+        self.assertIn('La iha kategoria', rows)                                # pesa P1 la iha kategoria
         self.assertContains(r, 'Kuran')
         self.assertContains(r, 'OK')
 
@@ -705,7 +705,7 @@ class MarginTests(BaseCase):
                              ('Body Parts', 35), ('Brake System', 30), ('Maintenance Supplies', 40)]:
             self.assertAlmostEqual(float(rows[name]['list_margin']), target, delta=0.6, msg=name)   # margin lista = alvu PDF
             self.assertTrue(rows[name]['meets_target'], name)
-        self.assertNotIn('Tanpa kategoria', rows)                           # P1/A/B la iha SKU HND-
+        self.assertNotIn('La iha kategoria', rows)                           # P1/A/B la iha SKU HND-
         self.assertEqual(r.context['total']['parts'], 90)
         self.assertAlmostEqual(float(r.context['total']['list_margin']), 30.4, delta=0.3)     # ROI iha PDF = 30,4%
         self.assertContains(r, "Katálogu Honda (SKU HND-*) de'it")
@@ -726,7 +726,7 @@ class MarginTests(BaseCase):
         self.assertEqual(r['Content-Type'], 'application/pdf')
         self.assertTrue(r.content.startswith(b'%PDF'))
         sidebar = self.client.get(reverse('dashboard')).content.decode()
-        self.assertIn('Margin Kategoria', sidebar)
+        self.assertIn('Marjen Kategoria', sidebar)
 
 
 class ReportTests(BaseCase):
@@ -853,7 +853,7 @@ class ReplenishmentTests(BaseCase):
         self.login(self.owner)
         html = self.client.get(reverse('part-detail', args=[self.part.pk])).content.decode()
         self.assertIn('KONTROLU STOCK', html)
-        self.assertIn('Pontu order (ROP)', html)
+        self.assertIn('Pontu pedidu (ROP)', html)
 
     def test_reorder_page_groups_by_supplier_and_totals(self):
         from custom.models import Supplier
@@ -892,7 +892,7 @@ class ReplenishmentTests(BaseCase):
         res = self.client.post(reverse('movement-add'), {'part': self.part.pk, 'movement_type': 'out',
                                                          'quantity': 8, 'note': 'tes'}, follow=True)
         msgs = [str(m) for m in res.context['messages']]
-        self.assertTrue(any('Sugestaun order' in m for m in msgs), msgs)
+        self.assertTrue(any('Sugestaun pedidu' in m for m in msgs), msgs)
 
     def test_warning_after_repair_part_usage(self):
         rep = self.new_repair(status=Repair.ASSIGNED, technician=self.tech)
@@ -900,7 +900,7 @@ class ReplenishmentTests(BaseCase):
         res = self.client.post(reverse('repair-part-add', args=[rep.pk]),
                                {'part': self.part.pk, 'quantity': 9, 'unit_price': '12'}, follow=True)
         msgs = [str(m) for m in res.context['messages']]
-        self.assertTrue(any('Sugestaun order' in m for m in msgs), msgs)
+        self.assertTrue(any('Sugestaun pedidu' in m for m in msgs), msgs)
 
     def test_sidebar_badge_and_dashboard_counts(self):
         self.set_stock(0)

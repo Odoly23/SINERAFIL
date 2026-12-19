@@ -13,7 +13,7 @@ from repairs.models import Repair
 from repairs.utils import can_edit, can_operate, can_view, restore_parts, workflow_steps
 
 ROLES_READ = ['admin', 'technician', 'owner', 'cashier']
-LINK = [{'link_name': "repair-list", 'link_text': "Repair Management"}]
+LINK = [{'link_name': "repair-list", 'link_text': "Jestaun Reparasaun"}]
 
 
 @login_required
@@ -36,7 +36,7 @@ def repair_list(request):
         'status': status,
         'status_choices': Repair.STATUS_CHOICES,
         'title': 'Jestaun Reparasaun',
-        'legend': 'Jestaun Reparasaun (Repair Management)',
+        'legend': 'Jestaun Reparasaun',
         'link_antes': LINK,
     }
     return render(request, 'repairs/list.html', context)
@@ -69,7 +69,7 @@ def repair_detail(request, pk):
 @login_required
 @allowed_users(allowed_roles=['admin', 'cashier'])
 def repair_add(request):
-    """Etapa 1: Customer and Equipment Data -> Register New Repair."""
+    """Etapa 1: Customer and Dadus Ekipamentu -> Register New Repair."""
     if request.method == 'POST':
         form = RepairForm(request.POST)
         if form.is_valid():

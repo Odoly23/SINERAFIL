@@ -11,19 +11,19 @@
           <table class="table table-sm table-borderless">
             <tr><td>Data</td><td>{{ obj.created_at|date:'d/m/Y H:i' }}</td></tr>
             <tr><td>Kliente</td><td>{{ obj.customer.name|default:'Kliente jerál' }}</td></tr>
-            <tr><td>Kasir</td><td>{{ obj.cashier.display_name }}</td></tr>
-            {% if obj.note %}<tr><td>Nota</td><td>{{ obj.note }}</td></tr>{% endif %}
+            <tr><td>Kaixa</td><td>{{ obj.cashier.display_name }}</td></tr>
+            {% if obj.note %}<tr><td>Observasaun</td><td>{{ obj.note }}</td></tr>{% endif %}
           </table>
           <hr>
           <table class="table table-sm table-borderless mb-2">
             <tr><td>Subtotal</td><td class="text-right">{{ obj.subtotal|usd }}</td></tr>
             <tr><td>Diskaun</td><td class="text-right">- {{ obj.discount|usd }}</td></tr>
             <tr class="font-weight-bold"><td>TOTÁL</td><td class="text-right text-maroon h5 mb-0">{{ obj.total|usd }}</td></tr>
-            <tr><td>Osan selu (cash)</td><td class="text-right">{{ obj.paid|usd }}</td></tr>
-            <tr class="font-weight-bold"><td>Osan fila (troco)</td><td class="text-right text-success">{{ obj.change|usd }}</td></tr>
+            <tr><td>Osan selu (osan kontante)</td><td class="text-right">{{ obj.paid|usd }}</td></tr>
+            <tr class="font-weight-bold"><td>Osan fila</td><td class="text-right text-success">{{ obj.change|usd }}</td></tr>
             <tr class="text-muted small"><td>Lukru</td><td class="text-right">{{ obj.profit|usd }}</td></tr>
           </table>
-          <a href="{% url 'sale-receipt' obj.pk %}?auto=1" target="_blank" class="btn btn-sm btn-blood"><i class="fa fa-print"></i> Print Struk 80mm</a>
+          <a href="{% url 'sale-receipt' obj.pk %}?auto=1" target="_blank" class="btn btn-sm btn-blood"><i class="fa fa-print"></i> Imprime Resibu 80mm</a>
           <a href="{% url 'sale-pdf' obj.pk %}" target="_blank" class="btn btn-sm btn-primary"><i class="fa fa-file-pdf"></i> Invoice PDF A5</a>
           <a href="{% url 'kios' %}" class="btn btn-sm btn-success"><i class="fa fa-cash-register"></i> Faan foun</a>
           <a href="{% url 'sale-list' %}" class="btn btn-sm btn-secondary">Fila</a>

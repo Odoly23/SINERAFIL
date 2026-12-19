@@ -16,11 +16,11 @@
               <thead>
                 <tr>
                 <th data-priority="10000">#</th>
-                <th data-priority="1">Username</th>
+                <th data-priority="1">Naran utilizadór</th>
                 <th data-priority="2">Naran</th>
                 <th data-priority="3">Papél (role)</th>
                 <th data-priority="4">Ativu</th>
-                <th data-priority="6">Reset</th>
+                <th data-priority="6">Fila fali</th>
                 <th data-priority="1">Aksaun</th>
                 </tr>
               </thead>
@@ -32,7 +32,7 @@
                 <td>{{ obj.full_name|default:'—' }}</td>
                 <td>{{ obj.get_role_display }}</td>
                 <td>{% if obj.is_active %}<i class='fa fa-check-circle text-success'></i>{% else %}<i class='fa fa-times-circle text-muted'></i>{% endif %}</td>
-                <td><a href="{% url 'reset-password' obj.pk %}" class="btn btn-warning btn-sm" onclick="return confirm('Reset password utilizadór ida ne?')">Reset Password</a></td>
+                <td><a href="{% url 'reset-password' obj.pk %}" class="btn btn-warning btn-sm" onclick="return confirm('Reset liafuan-pase utilizadór ida ne?')">Reset Password</a></td>
                 <td><span class="text-nowrap"><a class="btn btn-sm btn-warning" href="{% url 'user-edit' obj.pk %}" title="Edita"><i class="fa fa-edit"></i></a></span></td>
                 </tr>
                 {% endfor %}

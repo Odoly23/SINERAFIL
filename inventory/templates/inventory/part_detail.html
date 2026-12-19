@@ -9,7 +9,7 @@
         <div class="card-body">
           <h5 class="text-maroon">{{ obj.sku }}</h5>
           <p class="mb-1"><strong>{{ obj.name }}</strong></p>
-          <p class="text-muted mb-2">{{ obj.category|category_badge }} · {{ obj.supplier|default:'Supplier la iha' }}</p>
+          <p class="text-muted mb-2">{{ obj.category|category_badge }} · {{ obj.supplier|default:'Fornesedór la iha' }}</p>
           <table class="table table-sm table-borderless mb-2">
             <tr><td>Stock</td><td class="text-right"><strong>{{ obj.stock }}</strong> <span class="badge {{ rep.css }}">{{ rep.label }}</span></td></tr>
             <tr><td>Folin sosa</td><td class="text-right">{{ obj.purchase_price|usd }}</td></tr>
@@ -17,7 +17,7 @@
             <tr><td>Lukru / unidade</td><td class="text-right">{{ obj.margin|usd }}</td></tr>
             <tr><td>Valór stock</td><td class="text-right">{{ obj.stock_value|usd }}</td></tr>
           </table>
-          {% if rep.needs_action %}<div class="alert alert-{% if rep.status == 'out' or rep.status == 'critical' %}danger{% else %}warning{% endif %} py-2 small"><i class="fa fa-exclamation-triangle"></i> {{ rep.help }} Sugestaun order: <strong>{{ rep.suggested_qty }}</strong> unidade.</div>{% endif %}
+          {% if rep.needs_action %}<div class="alert alert-{% if rep.status == 'out' or rep.status == 'critical' %}danger{% else %}warning{% endif %} py-2 small"><i class="fa fa-exclamation-triangle"></i> {{ rep.help }} Sugestaun pedidu: <strong>{{ rep.suggested_qty }}</strong> unidade.</div>{% endif %}
           {% if role == "admin" %}<a href="{% url 'part-edit' obj.pk %}" class="btn btn-sm btn-warning"><i class="fa fa-edit"></i> Edita</a>{% endif %}
           {% if role == "admin" %}<a href="{% url 'part-labels' %}?pk={{ obj.pk }}&n=12" target="_blank" class="btn btn-sm btn-outline-dark"><i class="fa fa-qrcode"></i> Etiketa QR ×12</a>{% endif %}
           <a href="{% url 'part-list' %}" class="btn btn-sm btn-secondary">Fila</a>
@@ -28,13 +28,13 @@
         <div class="card-body">
           <table class="table table-sm table-borderless mb-2">
             <tr><td>Stock mínimu (seguransa)</td><td class="text-right">{{ rep.minimum }}</td></tr>
-            <tr><td>Pontu order (ROP)</td><td class="text-right"><strong>{{ rep.rop }}</strong></td></tr>
+            <tr><td>Pontu pedidu (ROP)</td><td class="text-right"><strong>{{ rep.rop }}</strong></td></tr>
             <tr><td>Stock máximu (alvu)</td><td class="text-right">{{ rep.maximum }}{% if not obj.maximum_stock %} <small class="text-muted">(auto)</small>{% endif %}</td></tr>
             <tr><td>Konsumu mediu / loron</td><td class="text-right">{{ rep.avg_daily|floatformat:2 }}</td></tr>
-            <tr><td>Lead time supplier</td><td class="text-right">{{ lead }} loron</td></tr>
+            <tr><td>Tempu hein husi fornesedór</td><td class="text-right">{{ lead }} loron</td></tr>
             <tr><td>Stock sei sufisiente</td><td class="text-right">{% if rep.days_cover is None %}—{% else %}{{ rep.days_cover|floatformat:0 }} loron{% endif %}</td></tr>
             <tr><td>Klase ABC</td><td class="text-right"><span class="badge badge-secondary">{{ rep.abc }}</span></td></tr>
-            <tr><td>Sugestaun order</td><td class="text-right"><strong>{{ rep.suggested_qty }}</strong>{% if rep.needs_action %} ({{ rep.order_cost|usd }}){% endif %}</td></tr>
+            <tr><td>Sugestaun pedidu</td><td class="text-right"><strong>{{ rep.suggested_qty }}</strong>{% if rep.needs_action %} ({{ rep.order_cost|usd }}){% endif %}</td></tr>
           </table>
           <p class="small text-muted mb-0">ROP = mínimu + (konsumu/loron × {{ lead }} loron). Konsumu bazeia ba {{ window }} loron ikus.</p>
         </div>
@@ -45,7 +45,7 @@
         <div class="card-header"><i class="fa fa-history"></i> ISTÓRIA MOVIMENTU STOCK</div>
         <div class="table-responsive">
           <table class="table table-sm mb-0">
-            <thead><tr><th>Data/Oras</th><th>Tipu</th><th>Kuant.</th><th>Nota</th></tr></thead>
+            <thead><tr><th>Data/Oras</th><th>Tipu</th><th>Kuant.</th><th>Observasaun</th></tr></thead>
             <tbody>
             {% for m in movements %}
               <tr><td class="text-nowrap">{{ m.created_at|date:'d/m/Y H:i' }}</td><td>{{ m.movement_type|status_badge }}</td><td>{{ m.quantity }}</td><td class="small">{{ m.note|default:'—' }}</td></tr>

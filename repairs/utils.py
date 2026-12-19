@@ -18,23 +18,23 @@ def can_view(user, repair):
 
 
 def can_operate(user, repair):
-    """Admin no kasir mak isi etapa (diagnóstiku, mekániku, pesa, prosesu, remata). Mekániku = haree de'it."""
+    """Admin no kaixa mak isi etapa (diagnóstiku, mekániku, pesa, prosesu, remata). Mekániku = haree de'it."""
     return get_role(user) in ('admin', 'cashier') and repair.status != Repair.COMPLETED
 
 
 def can_edit(user, repair):
-    """Admin no kasir bele edita dadus rejistu (kliente/ekipamentu) molok remata."""
+    """Admin no kaixa bele edita dadus rejistu (kliente/ekipamentu) molok remata."""
     return get_role(user) in ('admin', 'cashier') and repair.status != Repair.COMPLETED
 
 
 def workflow_steps(repair):
-    """Etapa tuir flowchart: Register -> Diagnosis -> Assign -> Spare Parts -> Repair Process -> Completion."""
+    """Etapa tuir flowchart: Register -> Diagnosis -> Assign -> Pesa-Rezerva -> Repair Process -> Completion."""
     idx = repair.status_index
     defs = [
         ('Register New Repair', 'Rejistu Reparasaun Foun', 'fa-clipboard-list', 0),
         ('Damage Diagnosis', 'Diagnóstiku Estragu', 'fa-search', 1),
         ('Assign Technician', 'Hili Mekániku', 'fa-user-cog', 2),
-        ('Spare Parts Usage', 'Uza Pesa (stock redús automátiku)', 'fa-cogs', 3),
+        ('Pesa-Rezerva Usage', 'Uza Pesa (stock redús automátiku)', 'fa-cogs', 3),
         ('Repair Process', 'Prosesu Reparasaun', 'fa-wrench', 4),
         ('Confirm Completion', 'Konfirma Remata', 'fa-check-circle', 4),
     ]
@@ -52,7 +52,7 @@ def workflow_steps(repair):
 
 @transaction.atomic
 def add_part(repair, part, quantity, unit_price=None):
-    """Spare Parts Usage + Automatic Stock Update."""
+    """Pesa-Rezerva Usage + Automatic Stock Update."""
     if repair.status not in (Repair.ASSIGNED, Repair.IN_PROGRESS):
         raise RepairError('Pesa bele uza de\'it depois mekániku hili no molok reparasaun remata.')
     register_movement(part, StockMovement.OUT, quantity, note='Uza iha reparasaun %s' % repair.repair_number)

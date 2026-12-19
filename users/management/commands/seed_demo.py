@@ -20,7 +20,7 @@ USERS = [
     ('anata', 'Anata', 'technician'),
     ('abosa', 'Abosa', 'technician'),
     ('nain', "Na'in Ofisina", 'owner'),
-    ('kasir', 'Kasir', 'cashier'),
+    ('kaixa', 'Kaixa', 'cashier'),
 ]
 CUSTOMERS = [
     ('João Soares', '77231001'), ('Maria da Costa', '77231002'), ('Abel Guterres', '77231003'),
@@ -80,9 +80,9 @@ class Command(BaseCommand):
             r.service_cost = rnd.choice([2, 3, 4.5, 5, 8, 12])
             r.status = Repair.COMPLETED
             r.save()
-        # faan pesa demo (kasir)
+        # faan pesa demo (kaixa)
         import json
-        cashier = User.objects.get(username='kasir')
+        cashier = User.objects.get(username='kaixa')
         for _ in range(6):
             stock_ok = list(Part.objects.filter(stock__gte=4, selling_price__lte=30).order_by('-stock')[:12])
             chosen = rnd.sample(stock_ok, k=2)
@@ -96,4 +96,4 @@ class Command(BaseCommand):
             from inventory.utils import register_movement
             register_movement(low, 'out', low.stock - 1, note='Demo alerta stock')
         self.stdout.write(self.style.SUCCESS(
-            'Dadus demo kria ona. Login: admin / zin / anata / abosa / nain / kasir — password: %s' % PASSWORD))
+            'Dadus demo kria ona. Login: admin / zin / anata / abosa / nain / kaixa — password: %s' % PASSWORD))

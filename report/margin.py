@@ -1,4 +1,4 @@
-"""Margin kategoria pesa-rezerva: margin lista (folin faan vs sosa), alvu husi PDF, no margin realizadu (faan iha períodu)."""
+"""Marjen kategoria pesa-rezerva: margin lista (folin faan vs sosa), alvu husi PDF, no marjen realizadu (faan iha períodu)."""
 from decimal import Decimal
 
 from custom.catalog import BY_NAME, CATALOG
@@ -11,7 +11,7 @@ ZERO = Decimal('0')
 
 
 def pct(profit, cost):
-    """Margin = lukru / folin sosa (hanesan PDF: folin faan = folin sosa x (1 + margin))."""
+    """Marjen = lukru / folin sosa (hanesan PDF: folin faan = folin sosa x (1 + margin))."""
     return (profit / cost * 100) if cost else None
 
 
@@ -20,7 +20,7 @@ CATALOG_PREFIX = 'HND-'      # SKU katálogu PDF Honda
 
 def compute(d1, d2, catalog_only=False):
     """Return (rows, total). Kada row = dict ba kategoria; total = dict hanesan.
-    catalog_only=True: de'it pesa katálogu Honda (SKU HND-*) — sebanding ho margin iha PDF."""
+    catalog_only=True: de'it pesa katálogu Honda (SKU HND-*) — hanesan ho margin iha PDF."""
     prefix = CATALOG_PREFIX if catalog_only else ''
     order = [n for n, *_ in CATALOG]
     cats = {c.pk: c for c in Category.objects.all()}
@@ -64,7 +64,7 @@ def compute(d1, d2, catalog_only=False):
         r['real_margin'] = pct(r['profit'], r['cost'])
         r['meets_target'] = (None if r['target'] is None or r['list_margin'] is None
                              else r['list_margin'] >= Decimal(r['target']) - Decimal('0.5'))
-        r['name'] = r['category'].name if r['category'] else 'Tanpa kategoria'
+        r['name'] = r['category'].name if r['category'] else 'La iha kategoria'
         for f in total:
             total[f] += r[f]
         out.append(r)

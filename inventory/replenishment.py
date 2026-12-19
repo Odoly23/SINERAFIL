@@ -1,11 +1,11 @@
-"""Kontrolu stock tuir padraun inventáriu (min/max + reorder point).
+"""Kontrolu stock tuir padraun inventáriu (min/max + pontu pedidu).
 
  - Stock mínimu (minimum_stock)  = stock seguransa (safety stock).
  - Konsumu méd.ia loron-loron     = pesa sai (reparasaun + faan) iha DEMAND_WINDOW_DAYS, hamenus pesa fila fali.
- - Reorder point (ROP)            = stock seguransa + konsumu loron-loron × lead time (REORDER_LEAD_TIME_DAYS).
+ - Pontu pedidu (ROP)            = stock seguransa + konsumu loron-loron × tempu hein (REORDER_LEAD_TIME_DAYS).
  - Stock máximu (alvu)            = maximum_stock; se 0 -> ROP + konsumu loron-loron × REORDER_COVER_DAYS.
  - Kuantidade order sugere        = stock máximu − stock atuál (bainhira stock <= ROP).
- - Status: HABIS (0) · KRITIKU (<= mínimu) · PRESIZA ORDER (<= ROP) · NORMÁL · SOBRA (> máximu).
+ - Status: HABIS (0) · KRITIKU (<= mínimu) · PRESIZA PEDIDU (<= ROP) · NORMÁL · SOBRA (> máximu).
  - Klasifikasaun ABC              = valór konsumu (unidade × folin sosa): A = 80% leten, B = 15% tuir mai, C = resin.
 """
 import math
@@ -22,14 +22,14 @@ from inventory.models import Part, StockMovement
 OUT, CRITICAL, REORDER, OK, OVER = 'out', 'critical', 'reorder', 'ok', 'over'
 ACTION = (OUT, CRITICAL, REORDER)
 SEVERITY = {OUT: 0, CRITICAL: 1, REORDER: 2, OK: 3, OVER: 4}
-LABEL = {OUT: 'HABIS', CRITICAL: 'KRITIKU', REORDER: 'PRESIZA ORDER', OK: 'NORMÁL', OVER: 'SOBRA'}
+LABEL = {OUT: 'HABIS', CRITICAL: 'KRITIKU', REORDER: 'PRESIZA PEDIDU', OK: 'NORMÁL', OVER: 'SOBRA'}
 CSS = {OUT: 'badge-danger', CRITICAL: 'badge-orange', REORDER: 'badge-warning', OK: 'badge-success', OVER: 'badge-info'}
 HELP = {
     OUT: 'Stock 0 — la bele uza/faan. Order lalais.',
     CRITICAL: 'Stock to\'o ka kleur liu mínimu (seguransa). Order lalais.',
-    REORDER: 'Stock to\'o reorder point — tempu atu order (lead time).',
+    REORDER: 'Stock to\'o pontu pedidu — tempu atu halo pedidu (tempu hein).',
     OK: 'Stock iha nível seguru.',
-    OVER: 'Stock liu alvu máximu — labele order tan.',
+    OVER: 'Stock liu alvu máximu — labele halo pedidu tan.',
 }
 # movimentu IN ne'ebé duni fila fali sasán (la konta nu'udar stock tama foun) no ajustamentu (la konta konsumu)
 RETURN_NOTES = ('Hasai husi', 'Retorna husi', 'Anula faan')
@@ -171,5 +171,5 @@ def alert_for(part):
     info = analyse().get(part.pk)
     if info is None or not info.needs_action:
         return None
-    return 'Stock "%s": %s — iha %s (mínimu %s, reorder point %s). Sugestaun order: %s.' % (
+    return 'Stock "%s": %s — iha %s (mínimu %s, pontu pedidu %s). Sugestaun pedidu: %s.' % (
         info.part.name, info.label, info.stock, info.minimum, info.rop, info.suggested_qty)

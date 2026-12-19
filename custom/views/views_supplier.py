@@ -7,7 +7,7 @@ from config.decorators import allowed_users
 from custom.forms import SupplierForm
 from custom.models import Supplier
 
-LINK = [{'link_name': "supplier-list", 'link_text': "Supplier"}]
+LINK = [{'link_name': "supplier-list", 'link_text': "Fornesedór"}]
 
 
 @login_required
@@ -15,8 +15,8 @@ LINK = [{'link_name': "supplier-list", 'link_text': "Supplier"}]
 def supplier_list(request):
     context = {
         'objects': Supplier.objects.all(),
-        'title': 'Supplier',
-        'legend': 'Supplier',
+        'title': 'Fornesedór',
+        'legend': 'Fornesedór',
         'link_antes': LINK,
     }
     return render(request, 'custom/supplier_list.html', context)
@@ -30,11 +30,11 @@ def supplier_add(request):
         if form.is_valid():
             obj = form.save()
             log_activity(request.user, 'Aumenta supplier %s' % obj.name)
-            messages.success(request, 'Supplier aumenta ona ho susesu!')
+            messages.success(request, 'Fornesedór aumenta ona ho susesu!')
             return redirect('supplier-list')
     else:
         form = SupplierForm()
-    context = {'form': form, 'title': 'Aumenta Supplier', 'legend': 'Aumenta Supplier', 'link_antes': LINK}
+    context = {'form': form, 'title': 'Aumenta Fornesedór', 'legend': 'Aumenta Fornesedór', 'link_antes': LINK}
     return render(request, 'custom/form.html', context)
 
 
@@ -48,7 +48,7 @@ def supplier_edit(request, pk):
         log_activity(request.user, 'Edita supplier %s' % obj.name)
         messages.success(request, 'Dadus atualiza ho susesu!')
         return redirect('supplier-list')
-    context = {'form': form, 'title': 'Edita Supplier', 'legend': 'Edita Supplier', 'link_antes': LINK}
+    context = {'form': form, 'title': 'Edita Fornesedór', 'legend': 'Edita Fornesedór', 'link_antes': LINK}
     return render(request, 'custom/form.html', context)
 
 
@@ -62,5 +62,5 @@ def supplier_delete(request, pk):
         log_activity(request.user, 'Hamoos supplier %s' % name)
         messages.success(request, 'Dadus hamoos ho susesu!')
         return redirect('supplier-list')
-    context = {'obj': obj, 'title': 'Hamoos Supplier', 'legend': 'Hamoos Supplier', 'cancel_url': 'supplier-list'}
+    context = {'obj': obj, 'title': 'Hamoos Fornesedór', 'legend': 'Hamoos Fornesedór', 'cancel_url': 'supplier-list'}
     return render(request, 'custom/confirm_delete.html', context)

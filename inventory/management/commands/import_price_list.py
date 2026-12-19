@@ -21,14 +21,14 @@ class Command(BaseCommand):
         parser.add_argument('--stock', type=int, default=0,
                             help='Stock inísiu ba kada pesa (default 0 = folin de\'it; uza "Stock Tama" depois)')
         parser.add_argument('--empty', type=int, default=0,
-                            help='Númeru pesa ne\'ebé husik KOSONG (stock 0, badge HABIS) — hili distribui iha lista tomak')
+                            help='Númeru pesa ne\'ebé husik MAMUK (stock 0, badge HABIS) — hili distribui iha lista tomak')
         parser.add_argument('--minimum', type=int, default=2, help='Stock mínimu (default 2)')
         parser.add_argument('--adjust', action='store_true',
-                            help='Pesa HND-* ne\'ebé iha ona: ajusta stock ba alvu (--stock/kosong) liu husi movimentu stock')
+                            help='Pesa HND-* ne\'ebé iha ona: ajusta stock ba alvu (--stock/mamuk) liu husi movimentu stock')
 
     @staticmethod
     def empty_positions(total, n):
-        """Pozisaun (0-based) ba pesa kosong, distribui hanesan iha lista tomak (determinístiku)."""
+        """Pozisaun (0-based) ba pesa mamuk, distribui hanesan iha lista tomak (determinístiku)."""
         n = min(max(n, 0), total)
         return {int((k + 0.5) * total / n) for k in range(n)} if n else set()
 
@@ -67,5 +67,5 @@ class Command(BaseCommand):
                                   note='Ajustamentu stock katálogu PDF Honda')
                 adjusted += 1
         self.stdout.write(self.style.SUCCESS(
-            'Pesa foun: %d · iha ona: %d (stock ajusta: %d) · kosong (stock 0): %d · stock alvu: %d' % (
+            'Pesa foun: %d · iha ona: %d (stock ajusta: %d) · mamuk (stock 0): %d · stock alvu: %d' % (
                 created, skipped, adjusted, n_empty, stock)))

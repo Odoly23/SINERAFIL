@@ -66,8 +66,8 @@ def reset_password(request, pk):
     obj = get_object_or_404(User, pk=pk)
     obj.set_password(DEFAULT_PASSWORD)
     obj.save()
-    log_activity(request.user, 'Reset password utilizadór %s' % obj.username)
-    messages.success(request, f'Password {obj.username} reset ona ba "{DEFAULT_PASSWORD}".')
+    log_activity(request.user, 'Reset liafuan-pase utilizadór %s' % obj.username)
+    messages.success(request, f'Liafuan-pase {obj.username} reset ona ba "{DEFAULT_PASSWORD}".')
     return redirect('u-list')
 
 

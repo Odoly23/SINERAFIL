@@ -15,7 +15,7 @@
             <a class="btn btn-sm {% if kind == 'in' %}btn-success{% else %}btn-outline-success{% endif %}" href="?type=in">Tama</a>
             <a class="btn btn-sm {% if kind == 'out' %}btn-danger{% else %}btn-outline-danger{% endif %}" href="?type=out">Sai</a>
           </div>
-          {% include 'main/list_search.html' with placeholder='Buka movimentu: pesa / SKU / nota...' %}
+          {% include 'main/list_search.html' with placeholder='Buka movimentu: pesa / SKU / observasaun...' %}
           <div class="table-responsive">
             <table id="example1" data-server="1" class="table table-sm table-hover" style="width:100%">
               <thead>
@@ -25,7 +25,7 @@
                 <th data-priority="1">Pesa</th>
                 <th data-priority="2">Tipu</th>
                 <th data-priority="2">Kuantidade</th>
-                <th data-priority="4">Nota</th>
+                <th data-priority="4">Observasaun</th>
                 </tr>
               </thead>
               <tbody>

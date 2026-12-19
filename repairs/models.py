@@ -32,7 +32,7 @@ class Repair(models.Model):
     technician = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT,
                                    related_name='repairs', verbose_name='Mekániku')
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=REGISTERED, verbose_name='Status')
-    service_cost = models.DecimalField(max_digits=12, decimal_places=2, default=0, verbose_name='Ongkos Servisu (USD)')
+    service_cost = models.DecimalField(max_digits=12, decimal_places=2, default=0, verbose_name='Folin Servisu (USD)')
     diagnosis = models.TextField(blank=True, verbose_name='Diagnóstiku Estragu')            # tambahan
     created_at = models.DateTimeField(default=timezone.now, verbose_name='Data Rejistu')    # tambahan
 

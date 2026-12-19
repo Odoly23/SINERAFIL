@@ -13,7 +13,7 @@ from custom.models import Category
 from inventory.models import Part
 
 ROLES_READ = ['admin', 'technician', 'owner', 'cashier']
-LINK = [{'link_name': "part-list", 'link_text': "Spare Parts Data"}]
+LINK = [{'link_name': "part-list", 'link_text': "Dadus Pesa-Rezerva"}]
 
 
 STATUS_FILTERS = {
@@ -50,7 +50,7 @@ def part_list(request):
         'counts': replenishment.counts(infos),
         'categories': Category.objects.annotate(n=Count('parts')).order_by('id'), 'cat': cat,
         'title': 'Dadus Pesa-Rezerva',
-        'legend': 'Dadus Pesa-Rezerva (Spare Parts Data)',
+        'legend': 'Dadus Pesa-Rezerva',
         'link_antes': LINK,
     }
     return render(request, 'inventory/part_list.html', context)

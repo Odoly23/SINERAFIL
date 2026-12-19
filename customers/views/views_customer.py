@@ -11,7 +11,7 @@ from customers.models import Customer
 
 ROLES_READ = ['admin', 'technician', 'owner', 'cashier']
 ROLES_WRITE = ['admin', 'cashier']
-LINK = [{'link_name': "customer-list", 'link_text': "Dadus Kliente (Customer)"}]
+LINK = [{'link_name': "customer-list", 'link_text': "Dadus Kliente"}]
 
 
 @login_required
@@ -25,8 +25,8 @@ def customer_list(request):
     page = paginate(request, qs.order_by('name'))
     context = {
         'objects': page, 'page_obj': page, 'q': q,
-        'title': 'Dadus Kliente (Customer)',
-        'legend': 'Dadus Kliente (Customer)',
+        'title': 'Dadus Kliente',
+        'legend': 'Dadus Kliente',
         'link_antes': LINK,
     }
     return render(request, 'customers/customer_list.html', context)

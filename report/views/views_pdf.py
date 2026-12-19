@@ -25,8 +25,8 @@ def reports(request):
     """Reports: stock, movimentu stock no reparasaun (PDF)."""
     context = {
         'title': 'Relatóriu PDF',
-        'legend': 'Relatóriu PDF (Reports)',
-        'link_antes': [{'link_name': "reports", 'link_text': "Reports"}],
+        'legend': 'Relatóriu PDF',
+        'link_antes': [{'link_name': "reports", 'link_text': "Relatóriu"}],
     }
     if not request.GET.get('type'):
         context['form'] = ReportForm()

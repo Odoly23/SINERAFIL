@@ -17,5 +17,5 @@ def sinerafil(request):
         from inventory import replenishment
         ctx['role'] = get_role(user)
         ctx['role_label'] = user.get_role_display()
-        ctx['alert_stock'] = replenishment.action_count()      # habis + kritiku + presiza order
+        ctx['alert_stock'] = replenishment.action_count()      # habis + kritiku + presiza pedidu
     return ctx

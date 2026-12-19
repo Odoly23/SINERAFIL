@@ -17,7 +17,7 @@ from repairs.models import Repair, RepairPart
 @login_required
 @allowed_users(allowed_roles=['admin', 'technician', 'owner', 'cashier'])
 def dashboard(request):
-    """Dashboard (flowchart: lori ba Inventory Management, Repair Management no Reports)."""
+    """Dashboard (flowchart: lori ba Jestaun Inventáriu, Jestaun Reparasaun no Reports)."""
     role = get_role(request.user)
     today = timezone.localdate()
     first = first_day_of_month(today)
@@ -68,8 +68,8 @@ def dashboard(request):
             'status_labels': list(status_counts.keys()), 'status_values': list(status_counts.values()),
             'top_labels': [t['part__name'][:28] for t in top], 'top_values': [t['q'] for t in top],
         },
-        'title': 'Dashboard',
-        'legend': 'Dashboard',
-        'link_antes': [{'link_name': "dashboard", 'link_text': "Dashboard"}],
+        'title': 'Painél',
+        'legend': 'Painél',
+        'link_antes': [{'link_name': "dashboard", 'link_text': "Painél"}],
     }
     return render(request, 'report/dashboard.html', context)

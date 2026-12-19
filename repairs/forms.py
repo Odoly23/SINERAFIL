@@ -94,7 +94,7 @@ class AssignForm(forms.ModelForm):
 
 
 class CompleteForm(forms.ModelForm):
-    """Etapa 6: Confirm Completion (ongkos servisu)."""
+    """Etapa 6: Confirm Completion (folin servisu)."""
     class Meta:
         model = Repair
         fields = ['service_cost']
@@ -107,12 +107,12 @@ class CompleteForm(forms.ModelForm):
     def clean_service_cost(self):
         v = self.cleaned_data['service_cost']
         if v < 0:
-            raise forms.ValidationError('Ongkos labele negativu.')
+            raise forms.ValidationError('Folin labele negativu.')
         return v
 
 
 class AddPartForm(forms.Form):
-    """Etapa 4: Spare Parts Usage."""
+    """Etapa 4: Pesa-Rezerva Usage."""
     part = forms.ModelChoiceField(label='Pesa', queryset=Part.objects.all(), widget=forms.HiddenInput)
     quantity = forms.IntegerField(label='Kuantidade', min_value=1, initial=1)
     unit_price = forms.DecimalField(label='Folin (USD) — husik mamuk = folin faan', required=False,

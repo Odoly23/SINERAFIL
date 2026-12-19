@@ -27,7 +27,7 @@ def customer_json(c, q=''):
 @allowed_users(allowed_roles=['admin', 'cashier'])
 @require_GET
 def customer_search(request):
-    """Buka kliente tuir naran / telefone / plaka / nu. rangka (ba kliente rihun-rihun: de'it 10 rezultadu)."""
+    """Buka kliente tuir naran / telefone / plaka / nu. xasi (ba kliente rihun-rihun: de'it 10 rezultadu)."""
     q = request.GET.get('q', '').strip()
     qs = Customer.objects.all()
     if q:

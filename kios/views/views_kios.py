@@ -31,7 +31,7 @@ def _sale_qs():
 
 
 def _own(request, qs):
-    """Kasir haree de'it nia faan rasik; admin haree hotu."""
+    """Kaixa haree de'it nia faan rasik; admin haree hotu."""
     return qs.filter(cashier=request.user) if get_role(request.user) == 'cashier' else qs
 
 
@@ -130,7 +130,7 @@ def sale_detail(request, pk):
 @login_required
 @allowed_users(allowed_roles=ROLES)
 def sale_receipt(request, pk):
-    """Struk 80mm (printer thermal): pájina HTML ho @page 80mm."""
+    """Resibu 80mm (printer thermal): pájina HTML ho @page 80mm."""
     obj = get_object_or_404(_own(request, _sale_qs()), pk=pk)
     return render(request, 'kios/receipt.html', {'obj': obj, 'auto': bool(request.GET.get('auto'))})
 

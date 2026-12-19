@@ -11,7 +11,7 @@ from customers.models import Equipment
 
 ROLES_READ = ['admin', 'technician', 'owner', 'cashier']
 ROLES_WRITE = ['admin', 'cashier']
-LINK = [{'link_name': "equipment-list", 'link_text': "Dadus Ekipamentu (Equipment)"}]
+LINK = [{'link_name': "equipment-list", 'link_text': "Dadus Ekipamentu"}]
 
 
 @login_required
@@ -25,8 +25,8 @@ def equipment_list(request):
     page = paginate(request, qs.order_by('name'))
     context = {
         'objects': page, 'page_obj': page, 'q': q,
-        'title': 'Dadus Ekipamentu (Equipment)',
-        'legend': 'Dadus Ekipamentu (Equipment)',
+        'title': 'Dadus Ekipamentu',
+        'legend': 'Dadus Ekipamentu',
         'link_antes': LINK,
     }
     return render(request, 'customers/equipment_list.html', context)

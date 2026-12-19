@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Struk {{ obj.invoice_number }}</title>
+<title>Resibu {{ obj.invoice_number }}</title>
 <style>
   @page { size: 80mm auto; margin: 3mm; }
   * { box-sizing: border-box; }
@@ -23,7 +23,7 @@
 </head>
 <body>
 <div class="toolbar">
-  <button onclick="window.print()">Print</button>
+  <button onclick="window.print()">Imprime</button>
   <a class="alt" href="{% url 'kios' %}">Faan foun</a>
   <a class="alt" href="{% url 'sale-detail' obj.pk %}">Detallu</a>
 </div>
@@ -35,7 +35,7 @@
   <hr>
   <div class="row"><span>No</span><span>{{ obj.invoice_number }}</span></div>
   <div class="row"><span>Data</span><span>{{ obj.created_at|date:'d/m/Y H:i' }}</span></div>
-  <div class="row"><span>Kasir</span><span>{{ obj.cashier.display_name }}</span></div>
+  <div class="row"><span>Kaixa</span><span>{{ obj.cashier.display_name }}</span></div>
   <div class="row"><span>Kliente</span><span>{{ obj.customer.name|default:'Jerál' }}</span></div>
   <hr>
   {% for it in obj.items.all %}
@@ -48,7 +48,7 @@
   <div class="row"><span>Subtotal</span><span>{{ obj.subtotal|usd }}</span></div>
   {% if obj.discount %}<div class="row"><span>Diskaun</span><span>- {{ obj.discount|usd }}</span></div>{% endif %}
   <div class="row big"><span>TOTÁL</span><span>{{ obj.total|usd }}</span></div>
-  <div class="row"><span>Osan selu (cash)</span><span>{{ obj.paid|usd }}</span></div>
+  <div class="row"><span>Osan selu (osan kontante)</span><span>{{ obj.paid|usd }}</span></div>
   <div class="row b"><span>Osan fila</span><span>{{ obj.change|usd }}</span></div>
   <hr>
   {% if obj.status == 'void' %}<div class="c b">*** FAAN ANULA ONA ***</div><hr>{% endif %}

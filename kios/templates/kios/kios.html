@@ -17,7 +17,7 @@
           <div class="input-group input-group-lg mb-2">
             <div class="input-group-prepend"><span class="input-group-text"><i class="fa fa-barcode"></i></span></div>
             <input type="text" id="scan" class="form-control" autocomplete="off" autocapitalize="off" spellcheck="false"
-                   placeholder="Scan QR code / SKU pesa, tau Enter (F2)">
+                   placeholder="Lee kódigu QR / SKU pesa, tau Enter (F2)">
           </div>
           <div class="position-relative">
             <input type="search" id="cari" class="form-control" autocomplete="off" placeholder="Ka buka tuir naran pesa (la iha etiketa QR)...">
@@ -50,7 +50,7 @@
             <span>TOTÁL</span><span id="total">$ 0.00</span>
           </div>
 
-          <label class="small mb-0 mt-2" for="paid">Osan selu (cash USD)</label>
+          <label class="small mb-0 mt-2" for="paid">Osan selu (osan kontante, USD)</label>
           <input type="number" id="paid" class="form-control form-control-lg" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
           <div class="quick-grid my-2">
             <button type="button" class="btn btn-outline-maroon" data-amt="pas">Osan Pas</button>
@@ -62,7 +62,7 @@
             <button type="button" class="btn btn-outline-secondary" data-amt="100">$100</button>
           </div>
           <div class="d-flex justify-content-between align-items-center pos-change-row">
-            <span>Osan fila (troco)</span><span id="change" class="pos-change">$ 0.00</span>
+            <span>Osan fila</span><span id="change" class="pos-change">$ 0.00</span>
           </div>
 
           <div class="form-row mt-3">
@@ -74,16 +74,16 @@
               </select>
             </div>
             <div class="form-group col-12 mb-2">
-              <input type="text" id="note" class="form-control form-control-sm" maxlength="200" placeholder="Nota (opsionál)">
+              <input type="text" id="note" class="form-control form-control-sm" maxlength="200" placeholder="Observasaun (opsionál)">
             </div>
           </div>
           <div class="custom-control custom-checkbox mb-2">
             <input type="checkbox" class="custom-control-input" id="autoprint" checked>
-            <label class="custom-control-label small" for="autoprint">Print struk 80mm automátiku</label>
+            <label class="custom-control-label small" for="autoprint">Imprime resibu 80mm automátiku</label>
           </div>
-          <button type="button" id="pay" class="btn btn-blood btn-lg btn-block" disabled><i class="fa fa-check"></i> Selu &amp; Print</button>
+          <button type="button" id="pay" class="btn btn-blood btn-lg btn-block" disabled><i class="fa fa-check"></i> Selu &amp; Imprime</button>
           <button type="button" id="clear-cart" class="btn btn-sm btn-link text-muted btn-block"><i class="fa fa-trash"></i> Hamoos karrinhu</button>
-          <div class="small text-muted text-center">F2 = fokus scan · F9 = selu</div>
+          <div class="small text-muted text-center">F2 = fokus lee · F9 = selu</div>
         </div>
       </div>
     </div>

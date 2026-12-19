@@ -14,7 +14,7 @@ class Part(models.Model):
     category = models.ForeignKey(Category, null=True, blank=True, on_delete=models.SET_NULL,
                                  related_name='parts', verbose_name='Kategoria')
     supplier = models.ForeignKey(Supplier, null=True, blank=True, on_delete=models.SET_NULL,
-                                 related_name='parts', verbose_name='Supplier')
+                                 related_name='parts', verbose_name='Fornesedór')
     stock = models.IntegerField(default=0, editable=False, verbose_name='Stock')
     minimum_stock = models.PositiveIntegerField(default=3, verbose_name='Stock Mínimu (seguransa)',
                                                 help_text="Stock seguransa (safety stock): iha nível ne'e ka ki'ik liu = KRITIKU.")
@@ -55,7 +55,7 @@ class StockMovement(models.Model):
     movement_type = models.CharField(max_length=10, choices=TYPE_CHOICES, verbose_name='Tipu')
     quantity = models.PositiveIntegerField(verbose_name='Kuantidade')
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='Data/Oras')
-    note = models.CharField(max_length=200, blank=True, verbose_name='Nota')   # tambahan
+    note = models.CharField(max_length=200, blank=True, verbose_name='Observasaun')   # tambahan
 
     class Meta:
         db_table = 'stock_movement'

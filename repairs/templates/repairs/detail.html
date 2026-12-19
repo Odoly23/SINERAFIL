@@ -26,14 +26,14 @@
             <tr><td>Data</td><td>{{ obj.created_at|date:'d/m/Y' }}</td></tr>
             <tr><td>Kliente</td><td>{{ obj.customer.name }} <small class="text-muted">{{ obj.customer.phone }}</small></td></tr>
             <tr><td>Ekipamentu</td><td>{{ obj.equipment.name }}{% if obj.equipment.plate %} — {{ obj.equipment.plate }}{% endif %}</td></tr>
-            <tr><td>Nu. Rangka</td><td>{{ obj.equipment.serial_number|default:'—' }}</td></tr>
+            <tr><td>Nu. Xasi</td><td>{{ obj.equipment.serial_number|default:'—' }}</td></tr>
             <tr><td>Mekániku</td><td>{{ obj.technician.display_name|default:'— seidauk hili —' }}</td></tr>
             <tr><td>Diagnóstiku</td><td>{{ obj.diagnosis|default:'—'|linebreaksbr }}</td></tr>
           </table>
           <hr>
           <table class="table table-sm table-borderless mb-2">
             <tr><td>Total pesa</td><td class="text-right">{{ obj.parts_total|usd }}</td></tr>
-            <tr><td>Ongkos servisu</td><td class="text-right">{{ obj.service_cost|usd }}</td></tr>
+            <tr><td>Folin servisu</td><td class="text-right">{{ obj.service_cost|usd }}</td></tr>
             <tr class="font-weight-bold"><td>TOTÁL</td><td class="text-right text-maroon h5 mb-0">{{ obj.total|usd }}</td></tr>
             {% if role != "technician" %}<tr class="text-muted small"><td>Lukru estimadu</td><td class="text-right">{{ obj.profit|usd }}</td></tr>{% endif %}
           </table>
@@ -64,7 +64,7 @@
 
     <div class="col-lg-7 mb-3">
       <div class="card">
-        <div class="card-header"><i class="fa fa-cogs"></i> 4. PESA NE'EBÉ UZA <small class="text-muted">(Spare Parts Usage · stock redús automátiku)</small></div>
+        <div class="card-header"><i class="fa fa-cogs"></i> 4. PESA NE'EBÉ UZA <small class="text-muted">(Pesa-Rezerva Usage · stock redús automátiku)</small></div>
         <div class="table-responsive">
           <table class="table table-sm mb-0">
             <thead><tr><th>Pesa</th><th class="text-right text-nowrap">Kuant.</th><th class="text-right text-nowrap">Folin</th><th class="text-right text-nowrap">Subtotal</th>{% if can_use_parts %}<th></th>{% endif %}</tr></thead>
@@ -100,7 +100,7 @@
         {% elif obj.status == 'registered' or obj.status == 'diagnosed' %}
         <div class="card-footer bg-white small text-muted">Pesa bele uza depois mekániku hili (etapa 3).</div>
         {% elif obj.status != 'completed' %}
-        <div class="card-footer bg-white small text-muted">Admin mak isi pesa ne'ebé uza iha reparasaun ne'e.</div>
+        <div class="card-footer bg-white small text-muted">Administradór mak isi pesa ne'ebé uza iha reparasaun ne'e.</div>
         {% endif %}
       </div>
     </div>

@@ -9,7 +9,7 @@ from report.forms import PeriodForm
 @login_required
 @allowed_users(allowed_roles=['admin', 'owner'])
 def margin_category(request):
-    """Margin kategoria pesa (ba owner/admin): margin lista vs alvu PDF, nilai stock, no margin realizadu iha períodu."""
+    """Marjen kategoria pesa (ba owner/admin): margin lista vs alvu PDF, valór stock, no marjen realizadu iha períodu."""
     form = PeriodForm(request.GET or None)
     d1, d2 = form.period()
     catalog_only = request.GET.get('src') == 'hnd'
@@ -23,8 +23,8 @@ def margin_category(request):
     }
     context = {
         'form': form, 'd1': d1, 'd2': d2, 'src': 'hnd' if catalog_only else '', 'rows': rows, 'total': total, 'chart': chart,
-        'title': 'Margin Kategoria',
-        'legend': 'Margin Kategoria (Category Margin)',
-        'link_antes': [{'link_name': "margin-category", 'link_text': "Margin Kategoria"}],
+        'title': 'Marjen Kategoria',
+        'legend': 'Marjen Kategoria',
+        'link_antes': [{'link_name': "margin-category", 'link_text': "Marjen Kategoria"}],
     }
     return render(request, 'report/margin.html', context)

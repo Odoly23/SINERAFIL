@@ -1,4 +1,4 @@
-"""Konstrutór PDF ho ReportLab (relatóriu stock, movimentu, finanseiru no nota servisu)."""
+"""Konstrutór PDF ho ReportLab (relatóriu stock, movimentu, finanseiru no resibu servisu)."""
 from decimal import Decimal
 from io import BytesIO
 
@@ -100,7 +100,7 @@ def _render(story, pagesize=A4, margins=1.5 * cm):
 def stock_report(parts):
     from inventory import replenishment
     infos = replenishment.analyse()
-    rows = [['Nu', 'SKU', 'Naran pesa', 'Kategoria', 'Supplier', 'Stock', 'Min/ROP', 'Folin sosa', 'Valór stock']]
+    rows = [['Nu', 'SKU', 'Naran pesa', 'Kategoria', 'Fornesedór', 'Stock', 'Min/ROP', 'Folin sosa', 'Valór stock']]
     total = Decimal('0')
     low = 0
     for i, p in enumerate(parts, 1):
@@ -119,7 +119,7 @@ def stock_report(parts):
 
 
 def movement_report(qs, d1, d2, label):
-    rows = [['Data', 'Pesa', 'Tipu', 'Kuant.', 'Nota']]
+    rows = [['Data', 'Pesa', 'Tipu', 'Kuant.', 'Observasaun']]
     t_in = t_out = 0
     for m in qs:
         rows.append([timezone.localtime(m.created_at).strftime('%d/%m/%Y %H:%M'), Paragraph(m.part.name, S_CELL),
@@ -161,11 +161,11 @@ def repair_report(repairs, d1, d2, sales=()):
     story.append(Paragraph('Rezumu', S_H))
     summary = [
         ['Rendimentu pesa iha reparasaun (unit_price x kuantidade)', usd(t_parts)],
-        ['Rendimentu ongkos servisu', usd(t_service)],
+        ['Rendimentu folin servisu', usd(t_service)],
         ['Rendimentu reparasaun', usd(t_parts + t_service)],
         ['Rendimentu faan pesa (%d faan)' % len(sales), usd(t_sales)],
         ['Rendimentu total', usd(t_parts + t_service + t_sales)],
-        ['Lukru estimadu reparasaun (ongkos servisu + folin faan - folin sosa pesa)', usd(t_profit)],
+        ['Lukru estimadu reparasaun (folin servisu + folin faan - folin sosa pesa)', usd(t_profit)],
         ['Lukru faan pesa', usd(t_sales_profit)],
         ['Lukru estimadu total', usd(t_profit + t_sales_profit)],
     ]
@@ -179,13 +179,13 @@ def repair_report(repairs, d1, d2, sales=()):
 
 
 def repair_invoice(r):
-    """Invoice/nota reparasaun (A5): kliente, ekipamentu, pesa uza, ongkos no total."""
-    story = _header('Invoice Reparasaun %s' % r.repair_number)
+    """Fatura reparasaun (A5): kliente, ekipamentu, pesa uza, ongkos no total."""
+    story = _header('Fatura Reparasaun %s' % r.repair_number)
     info = [
         ['Data', timezone.localtime(r.created_at).strftime('%d/%m/%Y'), 'Status', r.get_status_display()],
         ['Kliente', r.customer.name, 'Telefone', r.customer.phone or '—'],
         ['Ekipamentu', r.equipment.name, 'Plaka', r.equipment.plate or '—'],
-        ['Mekániku', r.technician.display_name if r.technician else '—', 'Nu. Rangka', r.equipment.serial_number or '—'],
+        ['Mekániku', r.technician.display_name if r.technician else '—', 'Nu. Xasi', r.equipment.serial_number or '—'],
     ]
     t = Table(info, colWidths=[2 * cm, 4.5 * cm, 2 * cm, 3.5 * cm])
     t.setStyle(TableStyle([('FONTSIZE', (0, 0), (-1, -1), 8.5),
@@ -203,7 +203,7 @@ def repair_invoice(r):
         rows.append(['', 'La uza pesa', '', '', ''])
     story.append(_table(rows, [0.8 * cm, 6.2 * cm, 1.3 * cm, 2 * cm, 2.2 * cm], align_right=(2, 3, 4)))
     story.append(Spacer(1, 6))
-    tot = [['Total pesa', usd(r.parts_total)], ['Ongkos servisu', usd(r.service_cost)], ['TOTÁL', usd(r.total)]]
+    tot = [['Total pesa', usd(r.parts_total)], ['Folin servisu', usd(r.service_cost)], ['TOTÁL', usd(r.total)]]
     tt = Table(tot, colWidths=[4 * cm, 3 * cm], hAlign='RIGHT')
     tt.setStyle(TableStyle([('ALIGN', (1, 0), (1, -1), 'RIGHT'), ('FONTSIZE', (0, 0), (-1, -1), 9),
                             ('FONTNAME', (0, -1), (-1, -1), 'Helvetica-Bold'),
@@ -213,11 +213,11 @@ def repair_invoice(r):
 
 
 def sale_invoice(f):
-    """Invoice pagamentu faan pesa (A5): sasán, total, osan selu no osan fila (USD)."""
-    story = _header('Invoice %s' % f.invoice_number)
+    """Fatura pagamentu faan pesa (A5): sasán, total, osan selu no osan fila (USD)."""
+    story = _header('Fatura %s' % f.invoice_number)
     info = [
         ['Data', timezone.localtime(f.created_at).strftime('%d/%m/%Y %H:%M'), 'Status', f.get_status_display()],
-        ['Kliente', f.customer.name if f.customer else 'Kliente jerál', 'Kasir', f.cashier.display_name],
+        ['Kliente', f.customer.name if f.customer else 'Kliente jerál', 'Kaixa', f.cashier.display_name],
     ]
     t = Table(info, colWidths=[2 * cm, 4.8 * cm, 2 * cm, 3.2 * cm])
     t.setStyle(TableStyle([('FONTSIZE', (0, 0), (-1, -1), 8.5),
@@ -233,7 +233,7 @@ def sale_invoice(f):
     tot = [['Subtotal', usd(f.subtotal)]]
     if f.discount:
         tot.append(['Diskaun', '- ' + usd(f.discount)])
-    tot += [['TOTÁL', usd(f.total)], ['Osan selu (cash)', usd(f.paid)], ['Osan fila', usd(f.change)]]
+    tot += [['TOTÁL', usd(f.total)], ['Osan selu (osan kontante)', usd(f.paid)], ['Osan fila', usd(f.change)]]
     total_idx = 2 if f.discount else 1
     tt = Table(tot, colWidths=[4.5 * cm, 3.2 * cm], hAlign='RIGHT')
     tt.setStyle(TableStyle([('ALIGN', (1, 0), (1, -1), 'RIGHT'), ('FONTSIZE', (0, 0), (-1, -1), 9),
@@ -304,31 +304,31 @@ def margin_report(rows, total, d1, d2):
     """Relatóriu margin kategoria: margin lista vs alvu PDF, valór stock, faan realizadu."""
     def p(v):
         return '—' if v is None else '%.1f%%' % v
-    data = [['Kategoria', 'Margin lista', 'Alvu', 'Pesa', 'Valór stock\n(sosa)', 'Valór stock\n(faan)', 'Pot. lukru', 'Rendimentu', 'Lukru real.', 'Margin real.']]
+    data = [['Kategoria', 'Marjen lista', 'Alvu', 'Pesa', 'Valór stock\n(sosa)', 'Valór stock\n(faan)', 'Pot. lukru', 'Rendimentu', 'Lukru real.', 'Margin real.']]
     for r in rows:
         data.append([Paragraph(r['name'], S_CELL), p(r['list_margin']), ('%s%%' % r['target']) if r['target'] is not None else '—',
                      r['parts'], usd(r['stock_cost']), usd(r['stock_sell']), usd(r['stock_profit']),
                      usd(r['revenue']), usd(r['profit']), p(r['real_margin'])])
     data.append(['TOTÁL', p(total['list_margin']), '', total['parts'], usd(total['stock_cost']), usd(total['stock_sell']),
                  usd(total['stock_profit']), usd(total['revenue']), usd(total['profit']), p(total['real_margin'])])
-    story = _header('Relatóriu Margin Kategoria',
+    story = _header('Relatóriu Marjen Kategoria',
                     'Faan realizadu: %s – %s (reparasaun remata + faan pesa, molok diskaun). '
-                    'Margin = lukru ÷ folin sosa.' % (d1.strftime('%d/%m/%Y'), d2.strftime('%d/%m/%Y')))
+                    'Marjen = lukru ÷ folin sosa.' % (d1.strftime('%d/%m/%Y'), d2.strftime('%d/%m/%Y')))
     story.append(_table(data, [3.3 * cm, 1.6 * cm, 1.2 * cm, 1.0 * cm, 1.9 * cm, 1.9 * cm, 1.8 * cm, 1.9 * cm, 1.8 * cm, 1.6 * cm],
                         align_right=(1, 2, 3, 4, 5, 6, 7, 8, 9), total_row=True, font=7))
     return _render(story)
 
 
 def reorder_report(groups, grand_total, lead, cover):
-    """Draf order pembelian (purchase order draft): pesa presiza order, fahe tuir supplier."""
+    """Draf pedidu sosa: pesa presiza pedidu, fahe tuir supplier."""
     from inventory import replenishment
-    story = _header('Draf Order Pesa-Rezerva',
-                    'Data: %s · Lead time %s loron · Kobertura %s loron' % (timezone.localdate().strftime('%d/%m/%Y'), lead, cover))
+    story = _header('Draf Pedidu Sosa Pesa-Rezerva',
+                    'Data: %s · Tempu hein %s loron · Kobertura %s loron' % (timezone.localdate().strftime('%d/%m/%Y'), lead, cover))
     if not groups:
-        story.append(Paragraph('Stock hotu seguru — la presiza order.', S_N))
+        story.append(Paragraph('Stock hotu seguru — la presiza pedidu.', S_N))
     for g in groups:
         sup = g['supplier']
-        story.append(Paragraph('%s%s' % (sup.name if sup else 'Supplier seidauk define',
+        story.append(Paragraph('%s%s' % (sup.name if sup else 'Fornesedór seidauk define',
                                          (' · %s' % sup.phone) if sup and getattr(sup, 'phone', '') else ''), S_H))
         rows = [['Nu', 'SKU', 'Naran pesa', 'ABC', 'Status', 'Stock', 'ROP', 'Order', 'Folin', 'Total']]
         for n, i in enumerate(g['rows'], 1):
@@ -337,5 +337,5 @@ def reorder_report(groups, grand_total, lead, cover):
         rows.append(['', '', 'TOTÁL supplier', '', '', '', '', g['units'], '', usd(g['total'])])
         story.append(_table(rows, [0.8 * cm, 2.2 * cm, 4.6 * cm, 0.9 * cm, 2.3 * cm, 1.1 * cm, 1.1 * cm, 1.3 * cm, 1.6 * cm, 1.9 * cm],
                             align_right=(5, 6, 7, 8, 9), total_row=True, font=7))
-    story.append(Paragraph('<br/><b>TOTÁL ORDER: %s</b>' % usd(grand_total), S_N))
+    story.append(Paragraph('<br/><b>TOTÁL PEDIDU: %s</b>' % usd(grand_total), S_N))
     return _render(story)

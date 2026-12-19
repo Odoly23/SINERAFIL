@@ -17,7 +17,7 @@ class ReportForm(forms.Form):
         ('stock', 'Stock pesa-rezerva (atuál)'),
         ('movement', 'Stock tama no sai (movimentu)'),
         ('repair', 'Reparasaun + Faan Pesa / finanseiru'),
-        ('margin', 'Margin kategoria pesa'),
+        ('margin', 'Marjen kategoria pesa'),
     ]
     type = forms.ChoiceField(label='Tipu relatóriu', choices=TIPU)
     date_from = forms.DateField(label='Husi data', widget=DateInput(), required=False)
@@ -44,7 +44,7 @@ class ReportForm(forms.Form):
 
 
 class PeriodForm(forms.Form):
-    """Períodu ba margin realizadu (default: fulan ne'e)."""
+    """Períodu ba marjen realizadu (default: fulan ne'e)."""
     date_from = forms.DateField(label='Husi data', widget=DateInput(), required=False)
     date_to = forms.DateField(label="To'o data", widget=DateInput(), required=False)
 

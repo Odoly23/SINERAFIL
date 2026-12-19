@@ -9,8 +9,8 @@ from users.models import User
 
 
 class UserForm(forms.ModelForm):
-    password = forms.CharField(label='Password', widget=forms.PasswordInput(render_value=False), required=False,
-                               help_text='Husik mamuk atu la troka password (bainhira edita).')
+    password = forms.CharField(label='Liafuan-pase', widget=forms.PasswordInput(render_value=False), required=False,
+                               help_text='Husik mamuk atu la troka liafuan-pase (bainhira edita).')
 
     class Meta:
         model = User
@@ -52,9 +52,9 @@ class UserForm(forms.ModelForm):
 
 
 class ChangePasswordForm(PasswordChangeForm):
-    old_password = forms.CharField(label='Password atual', widget=forms.PasswordInput(attrs={'autocomplete': 'current-password', 'autofocus': True}))
-    new_password1 = forms.CharField(label='Password foun', max_length=100, widget=forms.PasswordInput())
-    new_password2 = forms.CharField(label='Konfirma password foun', max_length=100, widget=forms.PasswordInput())
+    old_password = forms.CharField(label='Liafuan-pase atuál', widget=forms.PasswordInput(attrs={'autocomplete': 'current-password', 'autofocus': True}))
+    new_password1 = forms.CharField(label='Liafuan-pase foun', max_length=100, widget=forms.PasswordInput())
+    new_password2 = forms.CharField(label='Konfirma liafuan-pase foun', max_length=100, widget=forms.PasswordInput())
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

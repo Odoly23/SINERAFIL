@@ -11,7 +11,7 @@ from inventory.models import StockMovement
 from inventory import replenishment
 from inventory.utils import StockError, register_movement
 
-LINK = [{'link_name': "movement-list", 'link_text': "Stock In / Stock Out"}]
+LINK = [{'link_name': "movement-list", 'link_text': "Stock Tama / Sai"}]
 
 
 @login_required
@@ -29,7 +29,7 @@ def movement_list(request):
         'objects': page, 'page_obj': page, 'q': q,
         'kind': kind,
         'title': 'Stock Tama / Sai',
-        'legend': 'Stock Tama / Sai (Stock In / Stock Out)',
+        'legend': 'Stock Tama / Sai',
         'link_antes': LINK,
     }
     return render(request, 'inventory/movement_list.html', context)

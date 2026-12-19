@@ -13,16 +13,16 @@ class Sale(models.Model):
     VOID = 'void'
     STATUS_CHOICES = [(COMPLETED, 'Remata'), (VOID, 'Anulada')]
 
-    invoice_number = models.CharField(max_length=20, unique=True, editable=False, verbose_name='Nú. Invoice')
+    invoice_number = models.CharField(max_length=20, unique=True, editable=False, verbose_name='Nú. Fatura')
     created_at = models.DateTimeField(default=timezone.now, verbose_name='Data')
     cashier = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='sales',
-                                verbose_name='Kasir')
+                                verbose_name='Kaixa')
     customer = models.ForeignKey('customers.Customer', null=True, blank=True, on_delete=models.SET_NULL,
                                  related_name='sales', verbose_name='Kliente')
     discount = models.DecimalField(max_digits=12, decimal_places=2, default=0, verbose_name='Diskaun (USD)')
     paid = models.DecimalField(max_digits=12, decimal_places=2, default=0, verbose_name='Osan Selu (USD)')
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=COMPLETED, verbose_name='Status')
-    note = models.CharField(max_length=200, blank=True, verbose_name='Nota')
+    note = models.CharField(max_length=200, blank=True, verbose_name='Observasaun')
 
     class Meta:
         db_table = 'sale'

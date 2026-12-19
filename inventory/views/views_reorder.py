@@ -7,7 +7,7 @@ from django.shortcuts import render
 from config.decorators import allowed_users
 from inventory import replenishment
 
-LINK = [{'link_name': "reorder-list", 'link_text': "Reorder (Order Sugere)"}]
+LINK = [{'link_name': "reorder-list", 'link_text': "Pedidu Sosa"}]
 
 
 from report import pdf
@@ -15,7 +15,7 @@ from report.views.views_pdf import pdf_response
 
 
 def build_groups(supplier=''):
-    """Pesa ne'ebé presiza order, fahe tuir supplier; sort: supplier, severidade, ABC, naran."""
+    """Pesa ne'ebé presiza pedidu, fahe tuir supplier; sort: supplier, severidade, ABC, naran."""
     infos = replenishment.analyse()
     rows = [i for i in infos.values() if i.needs_action]
     if supplier == 'none':
@@ -44,8 +44,8 @@ def reorder_list(request):
         'grand_total': sum(g['total'] for g in groups), 'n_items': sum(len(g['rows']) for g in groups),
         'lead': settings.REORDER_LEAD_TIME_DAYS, 'cover': settings.REORDER_COVER_DAYS,
         'window': settings.DEMAND_WINDOW_DAYS,
-        'title': 'Reorder — Order Sugere',
-        'legend': 'Reorder — Sugestaun Order Pesa',
+        'title': 'Pedidu Sosa — Sugestaun',
+        'legend': 'Pedidu Sosa — Sugestaun Pesa',
         'link_antes': LINK,
     }
     return render(request, 'inventory/reorder.html', context)

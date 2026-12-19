@@ -25,8 +25,8 @@ def loginPage(request):
         username = request.POST.get('username', '').strip()
         password = request.POST.get('password', '')
         if not username or not password:
-            messages.warning(request, 'Username no password labele mamuk.')
-            return render(request, 'auth/login.html', {'title': 'Pajina Login'})
+            messages.warning(request, 'Naran utilizadór no liafuan-pase labele mamuk.')
+            return render(request, 'auth/login.html', {'title': 'Pájina Tama'})
         user = authenticate(request, username=username, password=password)
         if user is not None:
             login(request, user)
@@ -34,8 +34,8 @@ def loginPage(request):
             messages.success(request, f'Bem-vindo, {user.display_name}!')
             nxt = request.GET.get('next') or request.POST.get('next')
             return redirect(nxt if nxt and nxt.startswith('/') else 'dashboard')
-        messages.error(request, "Username ka password salah, ka konta la ativu. Favor koko fila fali.")
-    return render(request, 'auth/login.html', {'title': 'Pajina Login'})
+        messages.error(request, "Naran utilizadór ka liafuan-pase sala, ka konta la ativu. Favor koko fila fali.")
+    return render(request, 'auth/login.html', {'title': 'Pájina Tama'})
 
 
 # ══════════════════════════════════════════════════════════════

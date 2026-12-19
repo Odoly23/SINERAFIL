@@ -7,7 +7,7 @@ class UserManager(BaseUserManager):
 
     def create_user(self, username, password=None, role='technician', **extra):
         if not username:
-            raise ValueError('Username tenke iha.')
+            raise ValueError('Naran utilizadór tenke iha.')
         user = self.model(username=username, role=role, **extra)
         user.set_password(password)
         user.save(using=self._db)
@@ -26,10 +26,10 @@ class User(AbstractBaseUser):
     OWNER = 'owner'
     CASHIER = 'cashier'
     ROLE_CHOICES = [
-        (ADMIN, 'Admin'),
-        (TECHNICIAN, 'Mekániku (Technician)'),
-        (OWNER, "Na'in Ofisina (Owner)"),
-        (CASHIER, 'Kasir (Cashier)'),
+        (ADMIN, 'Administradór'),
+        (TECHNICIAN, 'Mekániku'),
+        (OWNER, "Na'in Ofisina"),
+        (CASHIER, 'Kaixa'),
     ]
 
     username = models.CharField(max_length=150, unique=True, verbose_name='Naran utilizadór')

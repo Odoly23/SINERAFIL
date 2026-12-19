@@ -10,7 +10,7 @@
         </div>
         <div class="card-body">
           <div class="mb-2">{% if role == "admin" or role == "cashier" %}<a class="btn btn-primary btn-sm" href="{% url 'equipment-add' %}"><i class="fa fa-plus"></i> Aumenta</a>{% endif %}</div>
-          {% include 'main/list_search.html' with placeholder='Buka ekipamentu: naran / plaka / nu. rangka / kliente...' %}
+          {% include 'main/list_search.html' with placeholder='Buka ekipamentu: naran / plaka / nu. xasi / kliente...' %}
           <div class="table-responsive">
             <table id="example1" data-server="1" class="table table-sm table-hover" style="width:100%">
               <thead>
@@ -18,7 +18,7 @@
                 <th data-priority="10000">#</th>
                 <th data-priority="1">Naran Ekipamentu</th>
                 <th data-priority="2">Plaka</th>
-                <th data-priority="4">Nu. Rangka/Mesin</th>
+                <th data-priority="4">Nu. Xasi/Makina</th>
                 <th data-priority="3">Kliente</th>
                 <th data-priority="1">Aksaun</th>
                 </tr>

@@ -8,24 +8,24 @@
       <div class="row text-center mb-3">
         <div class="col-6 col-md-3 mb-2"><div class="h4 mb-0 text-danger">{{ counts.out }}</div><small>Habis</small></div>
         <div class="col-6 col-md-3 mb-2"><div class="h4 mb-0" style="color:#e8590c">{{ counts.critical }}</div><small>Kritiku (≤ mínimu)</small></div>
-        <div class="col-6 col-md-3 mb-2"><div class="h4 mb-0 text-warning">{{ counts.reorder }}</div><small>To'o pontu order</small></div>
-        <div class="col-6 col-md-3 mb-2"><div class="h4 mb-0 text-maroon">{{ grand_total|usd }}</div><small>Total estimasaun order</small></div>
+        <div class="col-6 col-md-3 mb-2"><div class="h4 mb-0 text-warning">{{ counts.reorder }}</div><small>To'o pontu pedidu</small></div>
+        <div class="col-6 col-md-3 mb-2"><div class="h4 mb-0 text-maroon">{{ grand_total|usd }}</div><small>Total estimasaun pedidu</small></div>
       </div>
-      <p class="small text-muted mb-2">Regra: <strong>ROP</strong> = mínimu + (konsumu/loron × {{ lead }} loron lead time). Order to'o <strong>máximu</strong> (ka ROP + konsumu {{ cover }} loron). Konsumu mediu husi {{ window }} loron ikus. Klase ABC: A = 80% valór konsumu, B = 15%, C = 5%.</p>
-      <a class="btn btn-sm btn-maroon" href="{% url 'reorder-pdf' %}{% if supplier %}?supplier={{ supplier }}{% endif %}" target="_blank"><i class="fa fa-file-pdf"></i> Print draf order (PDF)</a>
+      <p class="small text-muted mb-2">Regra: <strong>ROP</strong> = mínimu + (konsumu/loron × {{ lead }} loron tempu hein). Pedidu to'o <strong>máximu</strong> (ka ROP + konsumu {{ cover }} loron). Konsumu mediu husi {{ window }} loron ikus. Klase ABC: A = 80% valór konsumu, B = 15%, C = 5%.</p>
+      <a class="btn btn-sm btn-maroon" href="{% url 'reorder-pdf' %}{% if supplier %}?supplier={{ supplier }}{% endif %}" target="_blank"><i class="fa fa-file-pdf"></i> Imprime draf pedidu (PDF)</a>
       <a class="btn btn-sm btn-outline-secondary" href="{% url 'part-list' %}?s=action">Lista pesa</a>
-      {% if supplier %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'reorder-list' %}">Supplier hotu</a>{% endif %}
+      {% if supplier %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'reorder-list' %}">Fornesedór hotu</a>{% endif %}
     </div>
   </div>
   {% for g in groups %}
   <div class="card mb-3">
     <div class="card-header d-flex justify-content-between flex-wrap">
-      <span><i class="fa fa-truck"></i> {% if g.supplier %}<a href="?supplier={{ g.supplier.pk }}">{{ g.supplier.name }}</a>{% else %}<a href="?supplier=none">Supplier seidauk define</a>{% endif %}</span>
+      <span><i class="fa fa-truck"></i> {% if g.supplier %}<a href="?supplier={{ g.supplier.pk }}">{{ g.supplier.name }}</a>{% else %}<a href="?supplier=none">Fornesedór seidauk define</a>{% endif %}</span>
       <span class="small">{{ g.rows|length }} item · {{ g.units }} unidade · <strong>{{ g.total|usd }}</strong></span>
     </div>
     <div class="table-responsive">
       <table class="table table-sm table-hover mb-0">
-        <thead><tr><th>SKU</th><th>Naran Pesa</th><th>ABC</th><th>Status</th><th class="text-right">Stock</th><th class="text-right d-none d-md-table-cell">ROP</th><th class="text-right d-none d-md-table-cell">Max</th><th class="text-right">Order</th><th class="text-right d-none d-sm-table-cell">Total</th></tr></thead>
+        <thead><tr><th>SKU</th><th>Naran Pesa</th><th>ABC</th><th>Status</th><th class="text-right">Stock</th><th class="text-right d-none d-md-table-cell">ROP</th><th class="text-right d-none d-md-table-cell">Max</th><th class="text-right">Pedidu</th><th class="text-right d-none d-sm-table-cell">Total</th></tr></thead>
         <tbody>
         {% for i in g.rows %}
           <tr><td class="text-nowrap">{{ i.part.sku }}</td><td><a href="{% url 'part-detail' i.part.pk %}">{{ i.part.name }}</a></td>
@@ -39,7 +39,7 @@
     </div>
   </div>
   {% empty %}
-  <div class="alert alert-success"><i class="fa fa-check-circle"></i> Stock hotu seguru. La iha pesa ne'ebé presiza order.</div>
+  <div class="alert alert-success"><i class="fa fa-check-circle"></i> Stock hotu seguru. La iha pesa ne'ebé presiza pedidu.</div>
   {% endfor %}
 </div>
 {% endblock %}

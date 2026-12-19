@@ -4,7 +4,7 @@
 <div class="container-fluid mt-3">
   <div class="row">
     <div class="col-sm-6 col-xl-3 mb-3"><div class="stat-card stat-1"><div class="small">Total pesa-rezerva</div><div class="num">{{ n_parts }}</div><i class="fa fa-cogs"></i></div></div>
-    <div class="col-sm-6 col-xl-3 mb-3"><div class="stat-card stat-2"><div class="small">Presiza order</div><div class="num">{{ n_stock_low }}</div><i class="fa fa-exclamation-triangle"></i></div></div>
+    <div class="col-sm-6 col-xl-3 mb-3"><div class="stat-card stat-2"><div class="small">Presiza pedidu</div><div class="num">{{ n_stock_low }}</div><i class="fa fa-exclamation-triangle"></i></div></div>
     <div class="col-sm-6 col-xl-3 mb-3"><div class="stat-card stat-3"><div class="small">Reparasaun fulan ne'e</div><div class="num">{{ n_repairs_month }}</div><i class="fa fa-wrench"></i></div></div>
     {% if show_finance %}
     <div class="col-sm-6 col-xl-3 mb-3"><div class="stat-card stat-4"><div class="small">Rendimentu fulan ne'e <span class="small">(reparasaun + faan pesa)</span></div><div class="num">{{ revenue_month|usd }}</div><i class="fa fa-dollar-sign"></i></div></div>
@@ -14,8 +14,8 @@
   </div>
 
   {% if n_stock_low %}
-  <div class="alert alert-warning"><i class="fa fa-exclamation-triangle"></i> <strong>Alerta stock!</strong> Pesa {{ n_stock_low }} presiza aksaun: {{ stock_counts.out }} habis · {{ stock_counts.critical }} kritiku · {{ stock_counts.reorder }} to'o pontu order.
-    <a href="{% url 'part-list' %}?s=action" class="alert-link">Haree lista</a>{% if role == "admin" or role == "owner" %} · <a href="{% url 'reorder-list' %}" class="alert-link">Order sugere ({{ stock_counts.order_cost|usd }})</a>{% endif %}</div>
+  <div class="alert alert-warning"><i class="fa fa-exclamation-triangle"></i> <strong>Alerta stock!</strong> Pesa {{ n_stock_low }} presiza aksaun: {{ stock_counts.out }} habis · {{ stock_counts.critical }} kritiku · {{ stock_counts.reorder }} to'o pontu pedidu.
+    <a href="{% url 'part-list' %}?s=action" class="alert-link">Haree lista</a>{% if role == "admin" or role == "owner" %} · <a href="{% url 'reorder-list' %}" class="alert-link">Pedidu sugere ({{ stock_counts.order_cost|usd }})</a>{% endif %}</div>
   {% endif %}
 
   <div class="row">

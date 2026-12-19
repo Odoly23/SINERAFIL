@@ -1,4 +1,4 @@
-"""Etapa reparasaun tuir flowchart: Diagnosis -> Assign -> Spare Parts -> Process -> Completion."""
+"""Etapa reparasaun tuir flowchart: Diagnosis -> Assign -> Pesa-Rezerva -> Process -> Completion."""
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
@@ -19,7 +19,7 @@ ROLES_WORK = ['admin', 'cashier']
 
 
 def _link(repair):
-    return [{'link_name': "repair-list", 'link_text': "Repair Management"},
+    return [{'link_name': "repair-list", 'link_text': "Jestaun Reparasaun"},
             {'link_name': "repair-detail", 'link_param': repair.pk, 'link_text': repair.repair_number}]
 
 
@@ -74,7 +74,7 @@ def repair_assign(request, pk):
 @allowed_users(allowed_roles=ROLES_WORK)
 @require_POST
 def repair_part_add(request, pk):
-    """Etapa 4: Spare Parts Usage -> Automatic Stock Update."""
+    """Etapa 4: Pesa-Rezerva Usage -> Automatic Stock Update."""
     repair = get_object_or_404(Repair, pk=pk)
     if not can_operate(request.user, repair):
         return _forbidden(request)
@@ -143,7 +143,7 @@ def repair_complete(request, pk):
         obj.status = Repair.COMPLETED
         obj.save()
         log_activity(request.user, 'Konfirma remata %s' % obj.repair_number)
-        messages.success(request, 'Reparasaun remata ona. Invoice/nota bele print.')
+        messages.success(request, 'Reparasaun remata ona. Fatura bele print.')
         return redirect('repair-detail', pk=pk)
     return _step_page(request, repair, form, 'Confirm Completion — %s' % repair.repair_number)
 
@@ -152,7 +152,7 @@ def repair_complete(request, pk):
 @allowed_users(allowed_roles=ROLES_WORK)
 @require_GET
 def part_search(request):
-    """Buka pesa (naran/SKU) ba Spare Parts Usage; hatudu stock no badge HABIS bainhira stock = 0."""
+    """Buka pesa (naran/SKU) ba Pesa-Rezerva Usage; hatudu stock no badge HABIS bainhira stock = 0."""
     q = request.GET.get('q', '').strip()
     qs = Part.objects.all()
     if q:
