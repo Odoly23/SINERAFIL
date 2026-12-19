@@ -160,10 +160,10 @@ def repair_report(repairs, d1, d2, sales=()):
         ['Rendimentu pesa iha reparasaun (unit_price x kuantidade)', usd(t_parts)],
         ['Rendimentu ongkos servisu', usd(t_service)],
         ['Rendimentu reparasaun', usd(t_parts + t_service)],
-        ['Rendimentu faan kios (%d faan)' % len(sales), usd(t_sales)],
+        ['Rendimentu faan pesa (%d faan)' % len(sales), usd(t_sales)],
         ['Rendimentu total', usd(t_parts + t_service + t_sales)],
         ['Lukru estimadu reparasaun (ongkos servisu + folin faan - folin sosa pesa)', usd(t_profit)],
-        ['Lukru faan kios', usd(t_sales_profit)],
+        ['Lukru faan pesa', usd(t_sales_profit)],
         ['Lukru estimadu total', usd(t_profit + t_sales_profit)],
     ]
     t = Table(summary, colWidths=[13 * cm, 4 * cm])
@@ -210,7 +210,7 @@ def repair_invoice(r):
 
 
 def sale_invoice(f):
-    """Invoice pagamentu faan kios (A5): sasán, total, osan selu no osan fila (USD)."""
+    """Invoice pagamentu faan pesa (A5): sasán, total, osan selu no osan fila (USD)."""
     story = _header('Invoice %s' % f.invoice_number)
     info = [
         ['Data', timezone.localtime(f.created_at).strftime('%d/%m/%Y %H:%M'), 'Status', f.get_status_display()],

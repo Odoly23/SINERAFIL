@@ -1,4 +1,4 @@
-/* Kios (POS): scanner barcode USB (Qoltec) = keyboard wedge -> kódigu + Enter. Tudu offline. */
+/* Faan Pesa (POS): scanner barcode USB (Qoltec) = keyboard wedge -> kódigu + Enter. Tudu offline. */
 (function () {
   var root = document.getElementById('pos');
   if (!root) return;

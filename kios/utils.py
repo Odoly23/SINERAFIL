@@ -1,6 +1,7 @@
 import json
 from decimal import Decimal, InvalidOperation
 
+from django.conf import settings
 from django.db import transaction
 
 from inventory.models import Part, StockMovement
@@ -64,7 +65,7 @@ def create_sale(user, cart_json, discount, paid, customer=None, note=''):
     try:
         for pk, qty in wanted.items():
             p = parts[pk]
-            register_movement(p, StockMovement.OUT, qty, note='Faan kios %s' % sale.invoice_number)
+            register_movement(p, StockMovement.OUT, qty, note='%s %s' % (settings.SALES_NAME, sale.invoice_number))
             SaleItem.objects.create(sale=sale, part=p, quantity=qty, unit_price=p.selling_price,
                                     purchase_price=p.purchase_price)
     except StockError as e:

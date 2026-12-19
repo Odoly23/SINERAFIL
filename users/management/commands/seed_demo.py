@@ -20,7 +20,7 @@ USERS = [
     ('anata', 'Anata', 'technician'),
     ('abosa', 'Abosa', 'technician'),
     ('nain', "Na'in Ofisina", 'owner'),
-    ('kasir', 'Kasir Kios', 'cashier'),
+    ('kasir', 'Kasir', 'cashier'),
 ]
 CUSTOMERS = [
     ('João Soares', '77231001'), ('Maria da Costa', '77231002'), ('Abel Guterres', '77231003'),
@@ -80,7 +80,7 @@ class Command(BaseCommand):
             r.service_cost = rnd.choice([2, 3, 4.5, 5, 8, 12])
             r.status = Repair.COMPLETED
             r.save()
-        # faan kios demo (kasir)
+        # faan pesa demo (kasir)
         import json
         cashier = User.objects.get(username='kasir')
         for _ in range(6):

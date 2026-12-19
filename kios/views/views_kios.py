@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
@@ -17,7 +18,7 @@ from kios.utils import SaleError, create_sale, find_part, void_sale
 from report import pdf
 
 ROLES = ['admin', 'cashier']
-LINK = [{'link_name': "kios", 'link_text': "Kios"}]
+LINK = [{'link_name': "kios", 'link_text': settings.SALES_NAME}]
 
 
 def part_json(p):
@@ -38,8 +39,8 @@ def _own(request, qs):
 def kios(request):
     context = {
         'customer_list': Customer.objects.all(),
-        'title': 'Kios — Faan Sasán',
-        'legend': 'Kios — Faan Sasán',
+        'title': settings.SALES_NAME,
+        'legend': '%s — faan sasán ba kliente' % settings.SALES_NAME,
         'link_antes': LINK,
     }
     return render(request, 'kios/kios.html', context)
@@ -78,7 +79,7 @@ def kios_checkout(request):
                            request.POST.get('paid'), customer=customer, note=request.POST.get('note', ''))
     except SaleError as e:
         return JsonResponse({'ok': False, 'error': str(e)}, status=400)
-    log_activity(request.user, 'Faan kios %s ($ %s)' % (sale.invoice_number, sale.total))
+    log_activity(request.user, '%s %s ($ %s)' % (settings.SALES_NAME, sale.invoice_number, sale.total))
     return JsonResponse({
         'ok': True, 'invoice': sale.invoice_number, 'total': str(sale.total), 'change': str(sale.change),
         'detail_url': reverse('sale-detail', args=[sale.pk]),
@@ -101,8 +102,8 @@ def sale_list(request):
     context = {
         'objects': page, 'page_obj': page, 'q': q,
         'status': status,
-        'title': 'Istória Faan Kios',
-        'legend': 'Istória Faan Kios',
+        'title': 'Istória %s' % settings.SALES_NAME,
+        'legend': 'Istória %s' % settings.SALES_NAME,
         'link_antes': LINK + [{'link_name': "sale-list", 'link_text': "Istória Faan"}],
     }
     return render(request, 'kios/list.html', context)

@@ -11,7 +11,7 @@
           <p class="mb-1"><strong>{{ obj.name }}</strong></p>
           <p class="text-muted mb-2">{{ obj.category|category_badge }} · {{ obj.supplier|default:'Supplier la iha' }}</p>
           <table class="table table-sm table-borderless mb-2">
-            <tr><td>Stock</td><td class="text-right"><strong class="{% if obj.is_low %}text-danger{% endif %}">{{ obj.stock }}</strong></td></tr>
+            <tr><td>Stock</td><td class="text-right">{% if obj.stock <= 0 %}<span class="badge badge-danger">HABIS</span>{% else %}<strong class="{% if obj.is_low %}text-danger{% endif %}">{{ obj.stock }}</strong>{% endif %}</td></tr>
             <tr><td>Stock mínimu</td><td class="text-right">{{ obj.minimum_stock }}</td></tr>
             <tr><td>Folin sosa</td><td class="text-right">{{ obj.purchase_price|usd }}</td></tr>
             <tr><td>Folin faan</td><td class="text-right">{{ obj.selling_price|usd }}</td></tr>

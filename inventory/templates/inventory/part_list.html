@@ -50,7 +50,7 @@
                 <td>{{ obj.supplier|default:'—' }}</td>
                 <td>{{ obj.purchase_price|usd }}</td>
                 <td>{{ obj.selling_price|usd }}</td>
-                <td><strong class="{% if obj.is_low %}text-danger{% endif %}">{{ obj.stock }}</strong></td>
+                <td>{% if obj.stock <= 0 %}<span class="badge badge-danger">HABIS</span>{% else %}<strong class="{% if obj.is_low %}text-danger{% endif %}">{{ obj.stock }}</strong>{% endif %}</td>
                 <td>{{ obj.minimum_stock }}</td>
                 <td><span class="text-nowrap"><a class="btn btn-sm btn-info" href="{% url 'part-detail' obj.pk %}" title="Haree"><i class="fa fa-eye"></i></a> {% if role == "admin" %}<a class="btn btn-sm btn-warning" href="{% url 'part-edit' obj.pk %}" title="Edita"><i class="fa fa-edit"></i></a>{% endif %} {% if role == "admin" %}<a class="btn btn-sm btn-danger" href="{% url 'part-delete' obj.pk %}" title="Hamoos"><i class="fa fa-trash"></i></a>{% endif %}</span></td>
                 </tr>

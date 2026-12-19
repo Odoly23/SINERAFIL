@@ -16,7 +16,7 @@ class ReportForm(forms.Form):
     TIPU = [
         ('stock', 'Stock pesa-rezerva (atuál)'),
         ('movement', 'Stock tama no sai (movimentu)'),
-        ('repair', 'Reparasaun + Kios / finanseiru'),
+        ('repair', 'Reparasaun + Faan Pesa / finanseiru'),
     ]
     type = forms.ChoiceField(label='Tipu relatóriu', choices=TIPU)
     date_from = forms.DateField(label='Husi data', widget=DateInput(), required=False)

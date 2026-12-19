@@ -33,7 +33,7 @@ class Sale(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.invoice_number:
-            prefix = 'KIO-%s-' % timezone.localtime(self.created_at).strftime('%Y%m')
+            prefix = '%s-%s-' % (settings.SALES_PREFIX, timezone.localtime(self.created_at).strftime('%Y%m'))
             self.invoice_number = next_number(Sale, 'invoice_number', prefix)
         super().save(*args, **kwargs)
 

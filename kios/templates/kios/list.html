@@ -10,7 +10,7 @@
         </div>
         <div class="card-body">
           <div class="mb-2">
-            <a class="btn btn-primary btn-sm" href="{% url 'kios' %}"><i class="fa fa-cash-register"></i> Kios</a>
+            <a class="btn btn-primary btn-sm" href="{% url 'kios' %}"><i class="fa fa-cash-register"></i> {{ SALES_NAME }}</a>
             <a class="btn btn-sm {% if not status %}btn-secondary{% else %}btn-outline-secondary{% endif %}" href="{% url 'sale-list' %}">Hotu</a>
             <a class="btn btn-sm {% if status == 'completed' %}btn-success{% else %}btn-outline-success{% endif %}" href="?status=completed">Remata</a>
             <a class="btn btn-sm {% if status == 'void' %}btn-danger{% else %}btn-outline-danger{% endif %}" href="?status=void">Anulada</a>

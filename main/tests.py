@@ -332,10 +332,10 @@ class KiosTests(BaseCase):
         from kios.models import Sale
         s = Sale.objects.get()
         self.assertEqual((s.cashier, s.status), (self.cashier, 'completed'))
-        self.assertTrue(s.invoice_number.startswith('KIO-'))
+        self.assertTrue(s.invoice_number.startswith('FP-'))
         self.assertEqual(s.profit, Decimal('14') + Decimal('1.5') - Decimal('1.5'))
         self.assertEqual(StockMovement.objects.filter(note__contains=s.invoice_number, movement_type='out').count(), 2)
-        self.assertTrue(ActivityLog.objects.filter(user=self.cashier, action__startswith='Faan kios').exists())
+        self.assertTrue(ActivityLog.objects.filter(user=self.cashier, action__startswith='Faan Pesa').exists())
 
     def test_rejections_keep_data_intact(self):
         self.assertEqual(self.checkout(self.admin, self.cart((self.part, 1)), paid='10').status_code, 400)      # osan kuran
@@ -500,11 +500,24 @@ class CatalogTests(BaseCase):
         call_command('import_price_list', '--stock', '3', verbosity=0)      # pesa iha ona: la troka stock
         self.assertEqual(Part.objects.get(sku='HND-ENG-003').stock, 0)
 
-    def test_import_with_initial_stock(self):
+    def test_import_with_initial_stock_and_empty_items(self):
         from django.core.management import call_command
-        call_command('import_price_list', '--stock', '2', verbosity=0)
-        self.assertEqual(Part.objects.get(sku='HND-BRK-001').stock, 2)
-        self.assertEqual(StockMovement.objects.filter(movement_type='in', quantity=2).count(), 90)
+        call_command('import_price_list', '--stock', '10', '--empty', '8', verbosity=0)
+        parts = Part.objects.filter(sku__startswith='HND-')
+        self.assertEqual((parts.count(), parts.filter(stock=0).count(), parts.filter(stock=10).count()), (90, 8, 82))
+        empty_cats = {p.category.name for p in parts.filter(stock=0)}
+        self.assertGreaterEqual(len(empty_cats), 5)                        # kosong distribui iha kategoria barak
+        self.assertEqual(StockMovement.objects.filter(note__startswith='Stock inísiu', quantity=10).count(), 82)
+
+    def test_adjust_existing_stock(self):
+        from django.core.management import call_command
+        call_command('import_price_list', '--stock', '3', verbosity=0)
+        call_command('import_price_list', '--stock', '10', '--empty', '8', verbosity=0)          # la ajusta
+        self.assertEqual(Part.objects.filter(sku__startswith='HND-', stock=3).count(), 90)
+        call_command('import_price_list', '--stock', '10', '--empty', '8', '--adjust', verbosity=0)
+        parts = Part.objects.filter(sku__startswith='HND-')
+        self.assertEqual((parts.filter(stock=0).count(), parts.filter(stock=10).count()), (8, 82))
+        self.assertTrue(StockMovement.objects.filter(note__startswith='Ajustamentu', movement_type='out', quantity=3).exists())
 
     def test_guess_and_sync_categories(self):
         from django.core.management import call_command

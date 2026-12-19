@@ -2,10 +2,10 @@
 <ul class="side-menu list-unstyled">
   <li><a href="{% url 'dashboard' %}" class="{% if request.path == '/Reports/dashboard/' %}active{% endif %}"><i class="fa fa-tachometer-alt"></i><span class="menu-text"> Dashboard</span></a></li>
 </ul>
-<h5 class="sidenav-heading">Kios</h5>
+<h5 class="sidenav-heading">{{ SALES_NAME }}</h5>
 <ul class="side-menu list-unstyled">
-  <li><a href="{% url 'kios' %}" class="{% if request.path == '/Kios/' %}active{% endif %}"><i class="fa fa-cash-register"></i><span class="menu-text"> Kios (Faan Sasán)</span></a></li>
-  <li><a href="{% url 'sale-list' %}" class="{% if '/Kios/history' in request.path or '/Kios/detail' in request.path %}active{% endif %}"><i class="fa fa-receipt"></i><span class="menu-text"> Istória Faan</span></a></li>
+  <li><a href="{% url 'kios' %}" class="{% if request.path == '/FaanPesa/' %}active{% endif %}"><i class="fa fa-cash-register"></i><span class="menu-text"> {{ SALES_NAME }}</span></a></li>
+  <li><a href="{% url 'sale-list' %}" class="{% if '/FaanPesa/history' in request.path or '/FaanPesa/detail' in request.path %}active{% endif %}"><i class="fa fa-receipt"></i><span class="menu-text"> Istória Faan</span></a></li>
 </ul>
 <h5 class="sidenav-heading">Repair Management</h5>
 <ul class="side-menu list-unstyled">

@@ -11,6 +11,7 @@ def sinerafil(request):
         'SHOP_TAGLINE': settings.SHOP_TAGLINE,
         'SHOP_ADDRESS': settings.SHOP_ADDRESS,
         'SHOP_PHONE': settings.SHOP_PHONE,
+        'SALES_NAME': settings.SALES_NAME,
     }
     user = request.user
     if user.is_authenticated:

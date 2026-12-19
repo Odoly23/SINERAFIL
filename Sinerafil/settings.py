@@ -122,5 +122,9 @@ SHOP_TAGLINE = config('SHOP_TAGLINE', default='Reparasaun & Manutensaun Motór')
 SHOP_ADDRESS = config('SHOP_ADDRESS', default='Dili, Timor-Leste')
 SHOP_PHONE = config('SHOP_PHONE', default='+670 7777 0000')
 
+# Naran modulu faan sasán/pesa direta (menu, títulu, invoice) — bele troka iha .env
+SALES_NAME = config('SALES_NAME', default='Faan Pesa')
+SALES_PREFIX = config('SALES_PREFIX', default='FP')   # prefiksu nú. invoice: FP-AAAAMM-0001
+
 # Kursu Rupiah per 1 USD (uza de'it bainhira importa Excel)
 KURS_RUPIAH_PER_USD = config('KURS_RUPIAH_PER_USD', default=16000, cast=int)
