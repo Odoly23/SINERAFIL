@@ -1,5 +1,4 @@
 """Impor dadus pesa-rezerva husi Excel nota supplier (sheet 'Sparpart-motor', kolum A–G)."""
-import re
 from decimal import Decimal
 from pathlib import Path
 
@@ -8,30 +7,13 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
+from custom.catalog import guess_category as _guess
 from custom.models import Category, Supplier
 from inventory.models import Part, StockMovement
 from inventory.utils import register_movement
 
-CATEGORIES = [
-    ('PISTON', 'Piston & Ring'), ('RING', 'Piston & Ring'),
-    ('SHOCK', 'Suspensaun'), ('AS SHOCK', 'Suspensaun'),
-    ('BEARING', 'Laher / Bearing'), ('LAHER', 'Laher / Bearing'),
-    ('KAMPAS', 'Rem & Kampas'), ('MASTER REM', 'Rem & Kampas'), ('KABEL', 'Kabel'),
-    ('FILTER', 'Filtru'), ('BUSI', 'Eletriku'), ('CDI', 'Eletriku'), ('KOIL', 'Eletriku'),
-    ('REGULATOR', 'Eletriku'), ('BOHLAM', 'Eletriku'), ('LAMPU', 'Eletriku'),
-    ('KUNCI', 'Eletriku'), ('SEKRING', 'Eletriku'),
-    ('ROLLER', 'Transmisaun CVT'), ('ROTAK', 'Transmisaun CVT'), ('GIR', 'Transmisaun CVT'),
-    ('GEAR', 'Transmisaun CVT'), ('KIPROK', 'Transmisaun CVT'), ('NOKEN', 'Mesin'),
-    ('KARET', 'Karet & Seal'), ('SEAL', 'Karet & Seal'), ('OLI', 'Oli & Lubrikante'),
-]
-
-
 def guess_category(name):
-    up = name.upper()
-    for key, cat in CATEGORIES:
-        if re.search(r'\b%s\b' % re.escape(key), up):
-            return cat
-    return 'Seluruh'
+    return _guess(name)
 
 
 def num(v):
@@ -72,7 +54,8 @@ class Command(BaseCommand):
             selling = Decimal(str(harga_jual)).quantize(Decimal('0.01'))
             if selling <= 0:  # folin faan la iha iha Excel -> margem 30%
                 selling = (purchase * Decimal('1.3')).quantize(Decimal('0.01'))
-            category, _ = Category.objects.get_or_create(name=guess_category(name))
+            cat_name = guess_category(name)
+            category = Category.objects.get_or_create(name=cat_name)[0] if cat_name else None
             part = Part.objects.create(
                 sku='PSA-%04d' % counter, name=name, category=category, supplier=supplier,
                 purchase_price=purchase, selling_price=selling, minimum_stock=1 if qty <= 4 else 3)

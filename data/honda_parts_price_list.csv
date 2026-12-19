@@ -1,0 +1,91 @@
+category,no,part_name,compatible_models,buy_idr,buy_usd,margin_pct,sell_usd
+Engine Components,1,Cylinder Block / Boring Set (NPP/AHM),Beat FI / Scoopy FI / Vario 110 FI,398500,24.91,30,32.38
+Engine Components,2,Cylinder Block / Boring Set (NPP/AHM),Vario 150 / PCX 150,450000,28.12,30,36.56
+Engine Components,3,Piston Kit / Piston Set (AHM),Beat FI / Scoopy FI,145000,9.06,30,11.78
+Engine Components,4,Piston Kit / Piston Set (NPP/AHM),Vario 150 / PCX 150,185000,11.56,30,15.03
+Engine Components,5,Piston Ring Set,Universal Honda,85000,5.31,30,6.91
+Engine Components,6,Valve In / Valve Ex (AHM),PCX 160 / Vario 160,82000,5.12,30,6.66
+Engine Components,7,Valve Seal Set,Beat / Vario / Scoopy / PCX / Revo / Supra X,65000,4.06,30,5.28
+Engine Components,8,Valve Spring,PCX 160 / Vario 160,23000,1.44,30,1.87
+Engine Components,9,Cylinder Head Cover,PCX 150 / Vario 150,199000,12.44,30,16.17
+Engine Components,10,Front Wheel Bearing Set 6201,Beat / Vario / Scoopy / PCX / Revo / Supra X,50400,3.15,30,4.09
+Engine Components,11,Rear Wheel Bearing,Universal Honda,60000,3.75,30,4.88
+Engine Components,12,Lifter Valve / Valve Rocker Arm,Beat / Vario / PCX,45000,2.81,30,3.66
+Transmission,1,V-Belt Original AHM,Beat / Scoopy 110cc,110000,6.88,28,8.80
+Transmission,2,V-Belt Original AHM,Vario 125,150000,9.38,28,12.00
+Transmission,3,V-Belt Original AHM,Vario 150 / PCX 150,175000,10.94,28,14.00
+Transmission,4,V-Belt Original AHM,PCX 160 / ADV 160,170000,10.62,28,13.60
+Transmission,5,Roller Set Original AHM,Beat / Scoopy FI,70000,4.38,28,5.60
+Transmission,6,Roller Set Original AHM,Vario 125,65000,4.06,28,5.20
+Transmission,7,Roller Set Original AHM,Vario 150 / PCX 150,100000,6.25,28,8.00
+Transmission,8,Combo Pack V-Belt + Roller,Beat / Scoopy,160000,10.00,28,12.80
+Transmission,9,Combo Pack V-Belt + Roller,Vario 125,215000,13.44,28,17.20
+Transmission,10,Combo Pack V-Belt + Roller,PCX 160 / ADV 160,210000,13.12,28,16.80
+Transmission,11,Clutch Shoe / Centrifugal Clutch,Beat / Scoopy eSP,127000,7.94,28,10.16
+Transmission,12,Clutch Shoe / Centrifugal Clutch,Vario 125 / Vario 150 / PCX,159500,9.97,28,12.76
+Transmission,13,Clutch Shoe / Centrifugal Clutch,PCX 160 / Vario 160,218000,13.62,28,17.44
+Transmission,14,Clutch Outer / Clutch Drum,Supra X 125 / Karisma,150000,9.38,28,12.00
+Transmission,15,Timing Chain / Cam Chain,Supra X 125 / Blade / Revo FI,55000,3.44,28,4.40
+Transmission,16,Gear Set + Drive Chain (AHM),Supra X 125 / Karisma / Revo,230000,14.38,28,18.40
+Transmission,17,Gear Set + Drive Chain (AHM),Revo FI / Blade FI,213000,13.31,28,17.04
+Transmission,18,Swing Arm Bushing,Beat / Vario / PCX / Scoopy,35000,2.19,28,2.80
+Electrical,1,Battery GTZ4V (Dry MF),Beat / PCX / Revo / Scoopy,228950,14.31,32,18.89
+Electrical,2,Battery GTZ5S (Dry MF),Vario 125 / Supra X 125 / Revo FI,287500,17.97,32,23.72
+Electrical,3,Battery GTZ6V (Dry MF),Vario 125 / Vario 150 / PCX,302000,18.88,32,24.92
+Electrical,4,Spark Plug Denso U20 / NP52,Beat / Vario / Scoopy / Karisma / Supra X / Revo,20000,1.25,32,1.65
+Electrical,5,Turn Signal Bulb T10,Universal Honda,4500,0.28,32,0.37
+Electrical,6,Headlight Bulb / Headlamp,Beat / Vario / Scoopy / PCX,35000,2.19,32,2.89
+Electrical,7,Regulator / Rectifier,Beat / Vario / Revo / Scoopy,150000,9.38,32,12.38
+Electrical,8,Ignition Coil,Universal Honda,120000,7.50,32,9.90
+Electrical,9,Left Handle Switch,Supra X / Beat / Vario,85000,5.31,32,7.01
+Electrical,10,CDI Unit,Supra X / Revo / Beat Carburetor,180000,11.25,32,14.85
+Electrical,11,Speedometer Sensor,Vario / Beat / Scoopy,75000,4.69,32,6.19
+Frame & Suspension,1,Steering Race / Steering Cone Set,Beat / Vario / PCX / Supra X / Revo,65000,4.06,25,5.08
+Frame & Suspension,2,Racing Steering Race (Daytona),Universal Honda Matic,125000,7.81,25,9.77
+Frame & Suspension,3,Swing Arm Assembly,Vario 125 / Vario 150,290700,18.17,25,22.71
+Frame & Suspension,4,Swing Arm Assembly,PCX 150,366000,22.88,25,28.59
+Frame & Suspension,5,Rear Shockbreaker (AHM),Beat / Vario / Scoopy,350000,21.88,25,27.34
+Frame & Suspension,6,Front Fork / Front Shock,Beat / Vario / Scoopy,550000,34.38,25,42.97
+Frame & Suspension,7,Fork Bushing,Universal Honda,45000,2.81,25,3.52
+Frame & Suspension,8,Front Hub / Rear Hub,Beat / Vario / Supra X,180000,11.25,25,14.06
+Frame & Suspension,9,Brake Arm,Supra X / Revo / Beat,65000,4.06,25,5.08
+Frame & Suspension,10,Side Stand,Beat / Vario / Scoopy,85000,5.31,25,6.64
+Body Parts,1,Front Fender,Beat FI,126000,7.88,35,10.63
+Body Parts,2,Front Fender,PCX 160,183000,11.44,35,15.44
+Body Parts,3,Rear Fender,Vario 110 eSP,153000,9.56,35,12.91
+Body Parts,4,Rear Fender,PCX 160,105000,6.56,35,8.86
+Body Parts,5,Front Cover / Front Cowl,Beat Sporty eSP,147500,9.22,35,12.45
+Body Parts,6,Rear Cover / Rear Cowl,Beat K1A,36000,2.25,35,3.04
+Body Parts,7,Body Cover Right / Left,PCX 150,415000,25.94,35,35.02
+Body Parts,8,Body Cover Right / Left,Beat / Scoopy,250000,15.62,35,21.09
+Body Parts,9,Lower Headlight Cover,PCX 160,183000,11.44,35,15.44
+Body Parts,10,Handlebar Weight / Bar End,PCX 150 / PCX 160,38125,2.38,35,3.22
+Body Parts,11,Inner Cowl / Inner Cover,Vario / Beat / Scoopy,95000,5.94,35,8.02
+Body Parts,12,Undercowl / Engine Cover,PCX / Vario,140000,8.75,35,11.81
+Body Parts,13,Complete Seat / Saddle,Beat / Vario / Scoopy,400000,25.00,35,33.75
+Body Parts,14,Rearview Mirror Pair (AHM),Beat / Vario / PCX / Scoopy,120000,7.50,35,10.12
+Brake System,1,Front Brake Pad (Disc),Beat / Scoopy / Vario 125,65000,4.06,30,5.28
+Brake System,2,Front Brake Pad (Disc),Revo / Blade / Supra X 125,59500,3.72,30,4.83
+Brake System,3,Rear Brake Shoe (Drum),Beat / Scoopy / Vario / PCX,55000,3.44,30,4.47
+Brake System,4,Rear Brake Shoe (Drum),Revo / Blade / Supra X 125,49000,3.06,30,3.98
+Brake System,5,Brake Disc / Rotor,Beat / Vario / Supra X,158000,9.88,30,12.84
+Brake System,6,Front Master Cylinder,Beat / Vario / PCX,275000,17.19,30,22.34
+Brake System,7,Rear Master Cylinder,PCX / Vario CBS,220000,13.75,30,17.88
+Brake System,8,Front Brake Caliper,Beat / Vario / PCX,350000,21.88,30,28.44
+Brake System,9,Rear Brake Caliper,PCX / Vario,280000,17.50,30,22.75
+Brake System,10,Front Brake Hose,Universal Honda,85000,5.31,30,6.91
+Brake System,11,Rear Brake Hose,PCX / Vario,75000,4.69,30,6.09
+Brake System,12,Brake Fluid DOT 3,Universal,45000,2.81,30,3.66
+Maintenance Supplies,1,Engine Oil MPX2 0.8L (AHM),Beat / Vario / Scoopy / PCX Matic,78500,4.91,40,6.87
+Maintenance Supplies,2,Engine Oil MPX1 0.8L (AHM),Supra X / Revo / Blade Bebek,65000,4.06,40,5.69
+Maintenance Supplies,3,Engine Oil SPX2 0.8L (AHM),PCX / Vario / Scoopy,93500,5.84,40,8.18
+Maintenance Supplies,4,Gear Oil / Transmission Oil 120ml (AHM),Beat / Vario / PCX / Scoopy,19500,1.22,40,1.71
+Maintenance Supplies,5,Synthetic Gear Oil (AHM),Beat / Vario / PCX / Scoopy,22500,1.41,40,1.97
+Maintenance Supplies,6,Grease / Lubricating Grease,Universal,35000,2.19,40,3.06
+Maintenance Supplies,7,Battery Water / Electrolyte,Universal,25000,1.56,40,2.19
+Maintenance Supplies,8,Carburetor Cleaner,Universal,35000,2.19,40,3.06
+Maintenance Supplies,9,Chain Lube / Chain Lubricant,Supra X / Revo,45000,2.81,40,3.94
+Maintenance Supplies,10,Air Filter,Supra X 125 FI / Revo FI / Blade FI,49000,3.06,40,4.29
+Maintenance Supplies,11,Air Filter,PCX 150 / ADV 150,82000,5.12,40,7.17
+Maintenance Supplies,12,Spark Plug Wrench,Universal,25000,1.56,40,2.19
+Maintenance Supplies,13,2-Stroke Oil (Aspira),Grand / Legenda,35000,2.19,40,3.06

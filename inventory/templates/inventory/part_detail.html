@@ -9,7 +9,7 @@
         <div class="card-body">
           <h5 class="text-maroon">{{ obj.sku }}</h5>
           <p class="mb-1"><strong>{{ obj.name }}</strong></p>
-          <p class="text-muted mb-2">{{ obj.category|default:'Kategoria la iha' }} · {{ obj.supplier|default:'Supplier la iha' }}</p>
+          <p class="text-muted mb-2">{{ obj.category|category_badge }} · {{ obj.supplier|default:'Supplier la iha' }}</p>
           <table class="table table-sm table-borderless mb-2">
             <tr><td>Stock</td><td class="text-right"><strong class="{% if obj.is_low %}text-danger{% endif %}">{{ obj.stock }}</strong></td></tr>
             <tr><td>Stock mínimu</td><td class="text-right">{{ obj.minimum_stock }}</td></tr>

@@ -22,7 +22,7 @@ kios/               # Kios: faan sasán (modulu tambahan), scan QR, struk 80mm
 customers/          # CUSTOMER no EQUIPMENT
 repairs/            # REPAIR no REPAIR_PART (workflow reparasaun)
 report/             # Dashboard (grafiku) no Reports PDF
-data/               # File Excel orijinál (NOTA DAVID)
+data/               # Excel NOTA DAVID + PDF/CSV katálogu Honda (kategoria no folin)
 ```
 Konvensaun (hanesan projetu SJAMCI): view *function-based* iha pakote `views/`; form uza *crispy-forms*;
 papél uza `@allowed_users(allowed_roles=[...])`; template extend `main/layout.html`.
@@ -34,6 +34,7 @@ pip install -r requirements.txt
 cp .env.example .env                                     # opsionál
 python manage.py migrate
 python manage.py import_excel      # impor 129 pesa-rezerva husi data/NOTA_DAVID_TILES-II.xlsx (opsionál)
+python manage.py import_price_list --stock 3   # katálogu 90 pesa Honda husi PDF, 7 kategoria (opsionál)
 python manage.py seed_demo         # utilizadór demo (admin, kasir, mekániku, owner) + kliente/reparasaun ezemplu (opsionál)
 python manage.py runserver
 ```
@@ -91,15 +92,23 @@ part 1—N repair_part · part 1—N stock_movement. Teste `SchemaTests` verifik
 Pájina detallu reparasaun hatudu *stepper* 6 etapa (verde = remata, mean = etapa atuál) no botaun ba etapa tuir mai.
 Ordem etapa sei loloos iha server (ex: labele uza pesa molok hili mekániku).
 
-## 👥 Rejistu motór-nian (kliente rihun-rihun, plaka opsionál)
-Formuláriu *Register New Repair* **motór-centric** (hotu iha pájina ida de'it, la uza dropdown):
-1. **Hakerek PLAKA ka naran motór** → hili motór husi lista (rezultadu 8 de'it, plaka hanesan mai uluk). **Kliente tuir automátiku** (na'in motór).
-2. **Hakerek naran/telefone kliente** → hili kliente → hili ninia motór (butaun) ka *+ Motór foun*.
-3. **Motór foun de'it**: la hetan? klik *Motór foun* — plaka (se hakerek plaka) prienxe automátiku; **de'it naran motór mak obrigatóriu**
-   (sugestaun: Honda Beat…); plaka no nu. rangka opsionál. **Kliente la presiza**: sistema kria `Kliente Jerál 0001`, `0002`, …
-   (bele tau naran/telefone kliente se hakarak; telefone/plaka ne'ebé iha ona → sistema hatudu naran na'in).
-Kliente + motór + reparasaun rai hamutuk (transasaun ida). Lista **Kliente, Ekipamentu, Reparasaun, Pesa, Movimentu, Activity Log, Faan**
-uza **paginasaun no buka iha server** (25 kada pájina); teste ho kliente 4.000+: pájina < 0,1 detik no formuláriu la hatama kliente/motór iha HTML.
+## 📝 Rejistu reparasaun simples (la iha pilihan)
+Formuláriu *Register New Repair* de'it iha **kampu tolu**: **Naran kliente** (hakerek de'it — la iha dropdown),
+**Plaka motór (opsionál)** no **Motór (opsionál, ex: Honda Beat)**.
+- Plaka iha ona → sistema uza motór no kliente ne'ebé iha ona (na'in plaka) no hatudu mensajen.
+- Naran kliente hanesan (maiúskula la sensitivu) → uza kliente ne'ebé iha ona; la hanesan → kria kliente foun.
+- Motór la iha plaka → uza motór hanesan (naran) husi kliente ne'e; se la iha, kria foun (naran *Motór* se la hakerek).
+- Kliente + motór + reparasaun rai hamutuk (transasaun ida). Telefone/dadus seluk bele troka iha menu *Customer Data*.
+Lista **Kliente, Ekipamentu, Reparasaun, Pesa, Movimentu, Activity Log, Faan** uza **paginasaun no buka iha server**
+(25 kada pájina; teste ho kliente 4.000+).
+
+## 🏷️ Kategoria pesa (tuir PDF Honda Parts Price List)
+7 kategoria ho ikon husi PDF: **Engine Components, Transmission, Electrical, Frame & Suspension, Body Parts, Brake System, Maintenance Supplies**.
+- `python manage.py import_price_list [--stock N]` — impor katálogu **90 pesa** husi `data/honda_parts_price_list.csv`
+  (naran + modelu kompatíveis, **folin sosa no faan USD**, SKU `HND-ENG-001`…). Default stock 0 (uza *Stock Tama*); `--stock 3` hodi tau stock inísiu. Idempotente.
+- `python manage.py sync_categories` — pasa pesa tuan (ex: husi Excel) ba 7 kategoria ne'e tuir naran; kategoria tuan ne'ebé mamuk hamoos;
+  pesa ne'ebé naran la klaru husik mamuk. `import_excel` uza kategoria ne'e mós.
+- Lista pesa iha *filter* kategoria (butaun ikon + total) no badge kategoria; PDF orijinál iha `data/`.
 
 ## 🛒 Kios (modulu tambahan) — faan sasán ho scanner QR/barcode
 Admin no kasir: menu **Kios**. Scanner USB (ex. Qoltec, mode keyboard: kódigu + Enter) bele lee **QR code** no barcode —

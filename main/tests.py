@@ -1,8 +1,10 @@
 from decimal import Decimal
 
+from django.contrib.messages import get_messages
 from django.test import TestCase
 from django.urls import reverse
 
+from custom.models import Category
 from customers.models import Customer, Equipment
 from inventory.models import Part, StockMovement
 from inventory.utils import StockError, register_movement
@@ -69,9 +71,10 @@ class WorkflowTests(BaseCase):
     def test_full_flow_matches_flowchart(self):
         # 1 Register New Repair (admin)
         self.login(self.admin)
-        r = self.client.post(reverse('repair-add'), {'customer': self.customer.pk, 'equipment': self.equipment.pk})
+        r = self.client.post(reverse('repair-add'), {'customer_name': 'Joao', 'plate': 'DIL-1'})   # kliente+motór iha ona -> uza fali
         self.assertEqual(r.status_code, 302)
         rep = Repair.objects.get()
+        self.assertEqual((rep.customer, rep.equipment), (self.customer, self.equipment))
         self.assertTrue(rep.repair_number.startswith('RPR-'))
         self.assertEqual(rep.status, Repair.REGISTERED)
         # urutan dijaga: belum boleh assign / pakai part / start / complete
@@ -116,7 +119,7 @@ class WorkflowTests(BaseCase):
 
     def test_cashier_registers_repair_but_technician_cannot(self):
         self.login(self.cashier)
-        r = self.client.post(reverse('repair-add'), {'customer': self.customer.pk, 'equipment': self.equipment.pk})
+        r = self.client.post(reverse('repair-add'), {'customer_name': 'Joao', 'plate': 'dil-1'})
         self.assertEqual(r.status_code, 302)
         rep = Repair.objects.get()
         self.assertEqual(self.client.get(reverse('repair-edit', args=[rep.pk])).status_code, 200)
@@ -127,7 +130,7 @@ class WorkflowTests(BaseCase):
     def test_cashier_can_run_every_step_to_completion(self):
         """Kasir: rejistu (motór foun de'it) -> diagnóstiku -> hili mekániku -> pesa -> prosesu -> remata."""
         self.login(self.cashier)
-        r = self.client.post(reverse('repair-add'), {'new_equipment_name': 'Honda Beat'})
+        r = self.client.post(reverse('repair-add'), {'customer_name': 'Pedro', 'motor_name': 'Honda Beat'})
         self.assertEqual(r.status_code, 302, getattr(r, 'context', None) and r.context['form'].errors)
         rep = Repair.objects.get()
         self.client.post(reverse('repair-diagnose', args=[rep.pk]), {'diagnosis': 'Oli mesin'})
@@ -198,13 +201,6 @@ class WorkflowTests(BaseCase):
         self.login(self.tech)
         self.assertEqual(self.client.get(reverse('repair-detail', args=[rep.pk])).status_code, 200)
         self.assertFalse(self.client.get(reverse('repair-detail', args=[rep.pk])).context['can_operate'])   # haree de'it
-
-    def test_equipment_must_belong_to_customer(self):
-        other = Customer.objects.create(name='Lain')
-        self.login(self.admin)
-        r = self.client.post(reverse('repair-add'), {'customer': other.pk, 'equipment': self.equipment.pk})
-        self.assertEqual(r.status_code, 200)
-        self.assertEqual(Repair.objects.count(), 0)
 
 
 class AuthAndRoleTests(BaseCase):
@@ -397,92 +393,81 @@ class KiosTests(BaseCase):
 
 
 class QuickRegisterTests(BaseCase):
-    """Rejistu reparasaun lalais: kasir la presiza sai pájina, plaka opsionál, kliente rihun-rihun."""
+    """Rejistu reparasaun simples: hakerek naran kliente (la iha pilihan) + plaka opsionál."""
 
     def reg(self, user=None, **data):
         self.login(user or self.cashier)
         return self.client.post(reverse('repair-add'), data)
 
-    def test_existing_customer_new_equipment_without_plate(self):
-        r = self.reg(customer=self.customer.pk, equipment='', new_equipment_name='Yamaha Mio')
+    def counts(self):
+        return Customer.objects.count(), Equipment.objects.count(), Repair.objects.count()
+
+    def test_name_only_creates_customer_and_default_motor(self):
+        r = self.reg(customer_name='  Maria   da Costa ')
         self.assertEqual(r.status_code, 302, getattr(r, 'context', None) and r.context['form'].errors)
         rep = Repair.objects.get()
-        self.assertEqual((rep.customer, rep.equipment.name, rep.equipment.plate), (self.customer, 'Yamaha Mio', ''))
-        self.assertEqual(rep.equipment.customer, self.customer)
-        self.assertEqual(Customer.objects.count(), 1)
+        self.assertEqual(rep.customer.name, 'Maria da Costa')                     # espasu ne'ebé liu hamenus
+        self.assertEqual((rep.equipment.name, rep.equipment.plate, rep.equipment.customer), ('Motór', '', rep.customer))
+        self.assertEqual(self.counts(), (2, 2, 1))
 
-    def test_new_customer_without_name_phone_or_plate(self):
-        r = self.reg(new_customer='1', new_customer_name='', new_customer_phone='', new_equipment_name='Honda Revo')
-        self.assertEqual(r.status_code, 302, getattr(r, 'context', None) and r.context['form'].errors)
-        rep = Repair.objects.get()
-        self.assertTrue(rep.customer.name.startswith('Kliente Jerál 000'))
-        self.assertEqual((rep.equipment.name, rep.equipment.plate, rep.equipment.customer), ('Honda Revo', '', rep.customer))
-        # kliente anónimu kaduak -> naran seluk (la hanesan)
-        self.reg(new_customer='1', new_equipment_name='Honda Beat')
-        names = list(Customer.objects.filter(name__startswith='Kliente Jerál').values_list('name', flat=True))
-        self.assertEqual(len(set(names)), 2)
+    def test_same_name_without_plate_reuses_customer_and_motor(self):
+        self.reg(customer_name='Maria')
+        self.reg(customer_name='MARIA')                                         # maiúskula la sensitivu
+        self.assertEqual(self.counts(), (2, 2, 2))                              # kliente no motór la dobru
+        self.assertEqual(Repair.objects.values('customer').distinct().count(), 1)
+        self.reg(customer_name='Maria', motor_name='Honda Beat')                 # motór seluk -> ekipamentu foun
+        self.assertEqual(self.counts(), (2, 3, 3))
 
-    def test_new_customer_with_name_phone_and_plate(self):
-        r = self.reg(new_customer='1', new_customer_name='Maria', new_customer_phone='7799', new_equipment_name='Vario',
-                     new_equipment_plate='dil 55', new_equipment_serial='MH999')
+    def test_plate_optional_and_normalised(self):
+        self.reg(customer_name='Abel', plate='dil 77', motor_name='Vario')
+        eq = Equipment.objects.get(name='Vario')
+        self.assertEqual(eq.plate, 'DIL 77')
+        self.reg(customer_name='Abel', plate='DIL 77')                           # plaka hanesan -> motór hanesan
+        self.assertEqual(Equipment.objects.filter(plate='DIL 77').count(), 1)
+        self.assertEqual(Repair.objects.filter(equipment=eq).count(), 2)
+
+    def test_existing_plate_wins_over_typed_name(self):
+        r = self.reg(customer_name='Ema Baru', plate='dil-1')                    # plaka DIL-1 = motór Joao
         self.assertEqual(r.status_code, 302)
         rep = Repair.objects.get()
-        self.assertEqual((rep.customer.name, rep.customer.phone, rep.equipment.plate, rep.equipment.serial_number),
-                         ('Maria', '7799', 'DIL 55', 'MH999'))
+        self.assertEqual((rep.customer, rep.equipment), (self.customer, self.equipment))
+        self.assertEqual(self.counts(), (1, 1, 1))                              # la kria kliente foun
+        msgs = [str(m) for m in get_messages(r.wsgi_request)]
+        self.assertTrue(any('rejistu ona ba Joao' in m for m in msgs), msgs)
 
-    def test_existing_customer_and_equipment_still_works(self):
-        r = self.reg(customer=self.customer.pk, equipment=self.equipment.pk)
-        self.assertEqual(r.status_code, 302)
-        self.assertEqual((Customer.objects.count(), Equipment.objects.count()), (1, 1))
+    def test_validation(self):
+        for data in (dict(), dict(customer_name='   '), dict(plate='DIL-9')):
+            self.assertEqual(self.reg(**data).status_code, 200, data)
+        self.assertEqual(self.counts(), (1, 1, 0))
 
-    def test_validation_errors_create_nothing(self):
-        cases = [
-            dict(),                                                                    # la hili kliente
-            dict(customer=self.customer.pk),                                           # la iha ekipamentu
-            dict(new_customer='1', new_customer_name='X'),                             # kliente foun, la iha ekipamentu
-            dict(new_customer='1', new_customer_phone='7700', new_equipment_name='A'),    # telefone uza ona (Joao)
-            dict(customer=self.customer.pk, new_equipment_name='B', new_equipment_plate='dil-1'),   # plaka iha ona
-        ]
-        for data in cases:
-            r = self.reg(**data)
-            self.assertEqual(r.status_code, 200, data)
-        self.assertEqual((Repair.objects.count(), Customer.objects.count(), Equipment.objects.count()), (0, 1, 1))
-        other = Customer.objects.create(name='Lain')
-        r = self.reg(customer=other.pk, equipment=self.equipment.pk)                   # ekipamentu la pertense
-        self.assertEqual(r.status_code, 200)
-        self.assertEqual(Repair.objects.count(), 0)
+    def test_registration_is_atomic_on_error(self):
+        self.reg(customer_name='X' * 200)                                        # naruk liu
+        self.assertEqual(self.counts(), (1, 1, 0))
 
-    def test_motor_only_creates_automatic_customer(self):
-        """'Isi motór de'it': kliente la presiza, plaka la presiza."""
-        r = self.reg(new_equipment_name='Honda Revo')
-        self.assertEqual(r.status_code, 302, getattr(r, 'context', None) and r.context['form'].errors)
-        rep = Repair.objects.get()
-        self.assertTrue(rep.customer.name.startswith('Kliente Jerál'))
-        self.assertEqual((rep.equipment.name, rep.equipment.plate, rep.equipment.customer), ('Honda Revo', '', rep.customer))
-
-    def test_new_motor_for_chosen_customer_and_selected_motor_derives_customer(self):
-        r = self.reg(customer=self.customer.pk, new_equipment_name='Yamaha Mio', new_equipment_plate='dil-9')
-        self.assertEqual(r.status_code, 302)
-        rep = Repair.objects.get()
-        self.assertEqual((rep.customer, rep.equipment.plate), (self.customer, 'DIL-9'))
-        # hili motór de'it (la hatudu kliente): kliente = na'in motór
-        r = self.reg(equipment=self.equipment.pk)
-        self.assertEqual(r.status_code, 302)
-        self.assertEqual(Repair.objects.latest('id').customer, self.customer)
-
-    def test_technician_and_owner_cannot_register(self):
-        for u in (self.tech, self.owner):
-            self.assertEqual(self.reg(u, new_customer='1', new_equipment_name='A').status_code, 403)
-        self.assertEqual(Customer.objects.count(), 1)
-
-    def test_edit_preselects_and_changes(self):
+    def test_edit_prefills_and_moves_repair(self):
         rep = self.new_repair()
         self.login(self.cashier)
         page = self.client.get(reverse('repair-edit', args=[rep.pk]))
-        self.assertContains(page, 'value="%s"' % self.equipment.pk)
-        self.assertContains(page, 'Honda Beat')
-        self.assertContains(page, 'DIL-1')
-        self.assertEqual(page.context['form'].fields['equipment'].widget.mode, 'motor')
+        form = page.context['form']
+        self.assertEqual((form.initial['customer_name'], form.initial['plate'], form.initial['motor_name']),
+                         ('Joao', 'DIL-1', 'Honda Beat'))
+        self.assertContains(page, 'Hakerek naran kliente')
+        r = self.client.post(reverse('repair-edit', args=[rep.pk]), {'customer_name': 'Ema', 'plate': 'DIL-5', 'motor_name': 'Mio'})
+        self.assertEqual(r.status_code, 302)
+        rep.refresh_from_db()
+        self.assertEqual((rep.customer.name, rep.equipment.plate), ('Ema', 'DIL-5'))
+
+    def test_form_has_no_choice_lists(self):
+        self.login(self.cashier)
+        html = self.client.get(reverse('repair-add')).content.decode()
+        self.assertNotIn('<select', html)                                        # la iha pilihan/dropdown
+        self.assertIn('name="customer_name"', html)
+        self.assertIn('name="plate"', html)
+
+    def test_technician_and_owner_cannot_register(self):
+        for u in (self.tech, self.owner):
+            self.assertEqual(self.reg(u, customer_name='A').status_code, 403)
+        self.assertEqual(self.counts(), (1, 1, 0))
 
     def test_equipment_form_with_new_customer(self):
         self.login(self.cashier)
@@ -494,32 +479,71 @@ class QuickRegisterTests(BaseCase):
         self.assertEqual(r.status_code, 200)         # la hili kliente
 
 
-class FinderTests(BaseCase):
-    def test_finder_by_plate_name_customer(self):
-        c2 = Customer.objects.create(name='Maria da Costa', phone='7712345')
-        Equipment.objects.create(customer=c2, name='Honda Vario', plate='DIL-777')
-        Equipment.objects.create(customer=c2, name='Yamaha Mio', plate='')
-        self.login(self.cashier)
-        get = lambda q: self.client.get(reverse('finder-search'), {'q': q}).json()
-        d = get('dil-777')
-        self.assertEqual([m['plate'] for m in d['motors']], ['DIL-777'])
-        self.assertEqual(d['motors'][0]['customer']['name'], 'Maria da Costa')
-        self.assertEqual([m['name'] for m in get('mio')['motors']], ['Yamaha Mio'])
-        d = get('maria')
-        self.assertEqual([c['name'] for c in d['customers']], ['Maria da Costa'])
-        self.assertEqual(len(d['customers'][0]['equipments']), 2)
-        d = get('7712')
-        self.assertEqual([c['name'] for c in d['customers']], ['Maria da Costa'])
-        self.assertEqual(get('zzz')['motors'], [])
-        self.assertEqual(len(get('')['motors']), 3)               # mamuk = motór foun liu
-        # plaka hanesan mai uluk
-        Equipment.objects.create(customer=c2, name='Beat', plate='DIL-7770')
-        self.assertEqual([m['plate'] for m in get('DIL-777')['motors']][:2], ['DIL-777', 'DIL-7770'])
+class CatalogTests(BaseCase):
+    """Kategoria tuir PDF Honda (7 kategoria) no impor katálogu folin sosa/faan USD."""
 
-    def test_finder_permissions(self):
-        for u in (self.tech, self.owner):
-            self.login(u)
-            self.assertEqual(self.client.get(reverse('finder-search')).status_code, 403)
+    def test_import_price_list(self):
+        from django.core.management import call_command
+        from custom.catalog import NAMES
+        call_command('import_price_list', verbosity=0)
+        self.assertEqual(sorted(Category.objects.values_list('name', flat=True)), sorted(NAMES))
+        self.assertEqual(Part.objects.filter(sku__startswith='HND-').count(), 90)
+        counts = {c.name: c.parts.count() for c in Category.objects.all()}
+        self.assertEqual(counts, {'Engine Components': 12, 'Transmission': 18, 'Electrical': 11, 'Frame & Suspension': 10,
+                                  'Body Parts': 14, 'Brake System': 12, 'Maintenance Supplies': 13})
+        p = Part.objects.get(sku='HND-ENG-003')
+        self.assertEqual((p.purchase_price, p.selling_price, p.stock), (Decimal('9.06'), Decimal('11.78'), 0))
+        self.assertIn('Piston Kit', p.name)
+        self.assertEqual(round(sum(x.purchase_price for x in Part.objects.filter(sku__startswith='HND-')), 0), Decimal('796'))
+        call_command('import_price_list', verbosity=0)                      # idempotente
+        self.assertEqual(Part.objects.filter(sku__startswith='HND-').count(), 90)
+        call_command('import_price_list', '--stock', '3', verbosity=0)      # pesa iha ona: la troka stock
+        self.assertEqual(Part.objects.get(sku='HND-ENG-003').stock, 0)
+
+    def test_import_with_initial_stock(self):
+        from django.core.management import call_command
+        call_command('import_price_list', '--stock', '2', verbosity=0)
+        self.assertEqual(Part.objects.get(sku='HND-BRK-001').stock, 2)
+        self.assertEqual(StockMovement.objects.filter(movement_type='in', quantity=2).count(), 90)
+
+    def test_guess_and_sync_categories(self):
+        from django.core.management import call_command
+        from custom.catalog import guess_category
+        self.assertEqual(guess_category('KAMPAS GANDA KOP ASSY MIO'), 'Transmission')
+        self.assertEqual(guess_category('KAMPAS REM KOTUK'), 'Brake System')
+        self.assertEqual(guess_category('Sticker Striping Standar Motor'), 'Body Parts')
+        self.assertIsNone(guess_category('xyz aneh'))
+        old = Category.objects.create(name='Piston & Ring')                     # kategoria tuan
+        keep = Category.objects.create(name='Electrical')
+        a = Part.objects.create(sku='A', name='PISTON KIT BEAT', category=old)
+        b = Part.objects.create(sku='B', name='Barang aneh', category=old)
+        c = Part.objects.create(sku='C', name='BUSI NGK', category=keep)         # hili ona husi 7 -> la sutu
+        d = Part.objects.create(sku='D', name='OLI MESIN', category=keep)        # la sutu mós (kategoria loos ona)
+        call_command('sync_categories', verbosity=0)
+        for p in (a, b, c, d):
+            p.refresh_from_db()
+        self.assertEqual((a.category.name, b.category, c.category.name, d.category.name),
+                         ('Engine Components', None, 'Electrical', 'Electrical'))
+        self.assertFalse(Category.objects.filter(name='Piston & Ring').exists())  # mamuk -> hamoos
+
+    def test_category_filter_and_badges(self):
+        from django.core.management import call_command
+        call_command('import_price_list', verbosity=0)
+        self.login(self.admin)
+        cat = Category.objects.get(name='Brake System')
+        r = self.client.get(reverse('part-list'), {'cat': cat.pk})
+        self.assertEqual(r.context['page_obj'].paginator.count, 12)
+        self.assertContains(r, 'Image/category/brake-system.png')
+        r = self.client.get(reverse('part-list'), {'cat': cat.pk, 'q': 'pad'})
+        self.assertEqual(r.context['page_obj'].paginator.count, 2)
+        self.assertEqual(self.client.get(reverse('category-list')).status_code, 200)
+
+    def test_category_icons_exist(self):
+        from pathlib import Path
+        from django.conf import settings
+        from custom.catalog import CATALOG
+        for name, slug, abbr, color in CATALOG:
+            self.assertTrue((Path(settings.BASE_DIR) / 'main/static/Image/category' / ('%s.png' % slug)).exists(), slug)
 
 
 class CustomerSearchTests(BaseCase):

@@ -19,6 +19,10 @@
               <a class="btn btn-sm btn-outline-warning" href="{% url 'part-list' %}?low=1"><i class="fa fa-exclamation-triangle"></i> Stock mínimu de'it</a>
             {% endif %}
           </div>
+          <div class="mb-2">
+            <a class="btn btn-sm cat-chip {% if not cat %}btn-secondary{% else %}btn-outline-secondary{% endif %}" href="?{% if q %}q={{ q|urlencode }}&{% endif %}{% if low %}low=1{% endif %}">Kategoria hotu</a>
+            {% for c in categories %}<a class="btn btn-sm cat-chip {% if cat == c.pk|stringformat:'s' %}btn-maroon{% else %}btn-outline-secondary{% endif %}" href="?{% if q %}q={{ q|urlencode }}&{% endif %}{% if low %}low=1&{% endif %}cat={{ c.pk }}">{{ c|category_badge }} <span class="badge badge-light">{{ c.n }}</span></a>{% endfor %}
+          </div>
           {% include 'main/list_search.html' with placeholder='Buka pesa: SKU / naran / kategoria / supplier...' %}
           <div class="table-responsive">
             <table id="example1" data-server="1" class="table table-sm table-hover" style="width:100%">
@@ -42,7 +46,7 @@
                 <td>{{ forloop.counter }}</td>
                 <td>{{ obj.sku }}</td>
                 <td><a href="{% url 'part-detail' obj.pk %}">{{ obj.name }}</a></td>
-                <td>{{ obj.category|default:'—' }}</td>
+                <td>{{ obj.category|category_badge }}</td>
                 <td>{{ obj.supplier|default:'—' }}</td>
                 <td>{{ obj.purchase_price|usd }}</td>
                 <td>{{ obj.selling_price|usd }}</td>

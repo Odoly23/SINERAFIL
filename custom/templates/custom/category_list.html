@@ -25,7 +25,7 @@
                 {% for obj in objects %}
                 <tr>
                 <td>{{ forloop.counter }}</td>
-                <td>{{ obj.name }}</td>
+                <td>{{ obj|category_badge }}</td>
                 <td>{{ obj.parts.count }}</td>
                 <td><span class="text-nowrap"><a class="btn btn-sm btn-warning" href="{% url 'category-edit' obj.pk %}" title="Edita"><i class="fa fa-edit"></i></a> <a class="btn btn-sm btn-danger" href="{% url 'category-delete' obj.pk %}" title="Hamoos"><i class="fa fa-trash"></i></a></span></td>
                 </tr>
