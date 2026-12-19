@@ -1,0 +1,123 @@
+{% extends "main/layout.html" %}
+{% load static sinerafil_tags %}
+{% block content %}
+<div class="container-fluid mt-3">
+
+  <!-- filter períodu -->
+  <div class="card mb-3">
+    <div class="card-body py-2">
+      <form method="get" class="form-row align-items-end">
+        <div class="col-6 col-md-3 mb-2 mb-md-0"><label class="small mb-0">{{ form.date_from.label }}</label>
+          <input type="date" name="date_from" value="{{ d1|date:'Y-m-d' }}" class="form-control form-control-sm"></div>
+        <div class="col-6 col-md-3 mb-2 mb-md-0"><label class="small mb-0">{{ form.date_to.label }}</label>
+          <input type="date" name="date_to" value="{{ d2|date:'Y-m-d' }}" class="form-control form-control-sm"></div>
+        <div class="col-12 col-md-3 mb-2 mb-md-0"><label class="small mb-0">Sumber pesa</label>
+          <select name="src" class="form-control form-control-sm">
+            <option value="" {% if not src %}selected{% endif %}>Pesa hotu</option>
+            <option value="hnd" {% if src == 'hnd' %}selected{% endif %}>Katálogu Honda (PDF) de'it</option>
+          </select></div>
+        <div class="col-12 col-md-3 text-md-right">
+          <button class="btn btn-sm btn-blood"><i class="fa fa-search"></i> Haree</button>
+          <a class="btn btn-sm btn-outline-dark" target="_blank"
+             href="{% url 'reports' %}?type=margin&date_from={{ d1|date:'Y-m-d' }}&date_to={{ d2|date:'Y-m-d' }}{% if src %}&src={{ src }}{% endif %}"><i class="fa fa-file-pdf"></i> PDF</a>
+        </div>
+      </form>
+      <small class="text-muted">{% if src %}<strong>Katálogu Honda (SKU HND-*) de'it</strong> — sebanding ho margin iha PDF. {% else %}Pesa hotu (inklui impor Excel ho markup aas, nune'e média sei liu alvu PDF). {% endif %}Margin = lukru ÷ folin sosa (hanesan PDF: folin faan = folin sosa × (1 + margin)). Realizadu = pesa uza iha reparasaun <em>remata</em> + faan pesa, períodu {{ d1|date:'d/m/Y' }} – {{ d2|date:'d/m/Y' }}, molok diskaun.</small>
+    </div>
+  </div>
+
+  <!-- kartu rezumu -->
+  <div class="row">
+    <div class="col-6 col-xl-3 mb-3"><div class="stat-card stat-1"><div class="small">Margin lista (rata-rata)</div><div class="num">{{ total.list_margin|floatformat:1|default:"—" }}%</div><i class="fa fa-percentage"></i></div></div>
+    <div class="col-6 col-xl-3 mb-3"><div class="stat-card stat-2"><div class="small">Margin realizadu</div><div class="num">{% if total.real_margin is None %}—{% else %}{{ total.real_margin|floatformat:1 }}%{% endif %}</div><i class="fa fa-chart-line"></i></div></div>
+    <div class="col-6 col-xl-3 mb-3"><div class="stat-card stat-3"><div class="small">Lukru pesa realizadu</div><div class="num">{{ total.profit|usd }}</div><i class="fa fa-dollar-sign"></i></div></div>
+    <div class="col-6 col-xl-3 mb-3"><div class="stat-card stat-4"><div class="small">Potensiál lukru stock</div><div class="num">{{ total.stock_profit|usd }}</div><i class="fa fa-boxes"></i></div></div>
+  </div>
+
+  <!-- tabela -->
+  <div class="card mb-3">
+    <div class="card-header"><i class="fa fa-percentage"></i> MARGIN KADA KATEGORIA</div>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0 margin-table">
+        <thead>
+          <tr>
+            <th>Kategoria</th>
+            <th class="text-right">Margin lista</th>
+            <th class="text-right d-none d-sm-table-cell">Alvu</th>
+            <th class="text-center"><i class="fa fa-check"></i></th>
+            <th class="text-right d-none d-md-table-cell">Pesa</th>
+            <th class="text-right d-none d-lg-table-cell">Valór stock (sosa)</th>
+            <th class="text-right d-none d-lg-table-cell">Valór stock (faan)</th>
+            <th class="text-right d-none d-md-table-cell">Potensiál lukru</th>
+            <th class="text-right d-none d-md-table-cell">Faan (unidade)</th>
+            <th class="text-right d-none d-md-table-cell">Rendimentu</th>
+            <th class="text-right d-none d-sm-table-cell">Lukru realizadu</th>
+            <th class="text-right">Realizadu</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for r in rows %}
+          <tr>
+            <td class="text-nowrap">{% if r.category %}{{ r.category|category_badge }}{% else %}<span class="text-muted">{{ r.name }}</span>{% endif %}</td>
+            <td class="text-right font-weight-bold">{% if r.list_margin is None %}—{% else %}{{ r.list_margin|floatformat:1 }}%{% endif %}{% if r.target is not None %}<small class="d-sm-none d-block text-muted font-weight-normal">alvu {{ r.target }}%</small>{% endif %}</td>
+            <td class="text-right text-muted d-none d-sm-table-cell">{% if r.target is None %}—{% else %}{{ r.target }}%{% endif %}</td>
+            <td class="text-center">{% if r.meets_target is None %}—{% elif r.meets_target %}<span class="badge badge-success"><i class="fa fa-check"></i><span class="d-none d-sm-inline"> OK</span></span>{% else %}<span class="badge badge-danger"><i class="fa fa-times"></i><span class="d-none d-sm-inline"> Kuran</span></span>{% endif %}</td>
+            <td class="text-right d-none d-md-table-cell">{{ r.parts }}</td>
+            <td class="text-right d-none d-lg-table-cell">{{ r.stock_cost|usd }}</td>
+            <td class="text-right d-none d-lg-table-cell">{{ r.stock_sell|usd }}</td>
+            <td class="text-right d-none d-md-table-cell">{{ r.stock_profit|usd }}</td>
+            <td class="text-right d-none d-md-table-cell">{{ r.sold_units }}</td>
+            <td class="text-right d-none d-md-table-cell">{{ r.revenue|usd }}</td>
+            <td class="text-right d-none d-sm-table-cell">{{ r.profit|usd }}</td>
+            <td class="text-right font-weight-bold">{% if r.real_margin is None %}—{% else %}{{ r.real_margin|floatformat:1 }}%{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr class="font-weight-bold bg-light">
+            <td>TOTÁL</td>
+            <td class="text-right">{% if total.list_margin is None %}—{% else %}{{ total.list_margin|floatformat:1 }}%{% endif %}</td>
+            <td class="d-none d-sm-table-cell"></td><td></td>
+            <td class="text-right d-none d-md-table-cell">{{ total.parts }}</td>
+            <td class="text-right d-none d-lg-table-cell">{{ total.stock_cost|usd }}</td>
+            <td class="text-right d-none d-lg-table-cell">{{ total.stock_sell|usd }}</td>
+            <td class="text-right d-none d-md-table-cell">{{ total.stock_profit|usd }}</td>
+            <td class="text-right d-none d-md-table-cell">{{ total.sold_units }}</td>
+            <td class="text-right d-none d-md-table-cell">{{ total.revenue|usd }}</td>
+            <td class="text-right d-none d-sm-table-cell">{{ total.profit|usd }}</td>
+            <td class="text-right">{% if total.real_margin is None %}—{% else %}{{ total.real_margin|floatformat:1 }}%{% endif %}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- grafiku -->
+  <div class="card mb-3">
+    <div class="card-header"><i class="fa fa-chart-bar"></i> MARGIN LISTA vs ALVU PDF vs REALIZADU (%)</div>
+    <div class="card-body"><div class="chart-box" id="margin-chart-box"><canvas id="chMargin"></canvas></div></div>
+  </div>
+</div>
+{{ chart|json_script:'margin-data' }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'main/vendor/chartjs/Chart.min.js' %}"></script>
+<script>
+(function(){
+  var d = JSON.parse(document.getElementById('margin-data').textContent);
+  var narrow = window.innerWidth < 576;
+  var labels = narrow ? d.labels.map(function (l) { return l.split(' ')[0]; }) : d.labels;   // naran badak iha HP
+  new Chart(document.getElementById('chMargin'), {
+    type: 'bar',
+    data: { labels: labels, datasets: [
+      { label: 'Margin lista (%)', data: d.list, backgroundColor: '#b3001b' },
+      { label: 'Alvu PDF (%)', data: d.target, backgroundColor: '#e8c4c8' },
+      { label: 'Realizadu (%)', data: d.real, backgroundColor: '#5c0a14' }
+    ]},
+    options: { maintainAspectRatio: false, legend: { position: narrow ? 'bottom' : 'top', labels: { boxWidth: 12, fontSize: narrow ? 10 : 12 } },
+      scales: { xAxes: [{ ticks: { autoSkip: false, maxRotation: narrow ? 60 : 0, fontSize: narrow ? 9 : 12 } }],
+                yAxes: [{ ticks: { beginAtZero: true, fontSize: narrow ? 9 : 12, callback: function (v) { return v + '%'; } } }] } }
+  });
+})();
+</script>
+{% endblock %}

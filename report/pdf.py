@@ -295,3 +295,22 @@ def part_labels(parts, copies=1, kind='qr'):
                      usd(p.selling_price))
     c.save()
     return buf.getvalue()
+
+
+def margin_report(rows, total, d1, d2):
+    """Relatóriu margin kategoria: margin lista vs alvu PDF, valór stock, faan realizadu."""
+    def p(v):
+        return '—' if v is None else '%.1f%%' % v
+    data = [['Kategoria', 'Margin lista', 'Alvu', 'Pesa', 'Valór stock\n(sosa)', 'Valór stock\n(faan)', 'Pot. lukru', 'Rendimentu', 'Lukru real.', 'Margin real.']]
+    for r in rows:
+        data.append([Paragraph(r['name'], S_CELL), p(r['list_margin']), ('%s%%' % r['target']) if r['target'] is not None else '—',
+                     r['parts'], usd(r['stock_cost']), usd(r['stock_sell']), usd(r['stock_profit']),
+                     usd(r['revenue']), usd(r['profit']), p(r['real_margin'])])
+    data.append(['TOTÁL', p(total['list_margin']), '', total['parts'], usd(total['stock_cost']), usd(total['stock_sell']),
+                 usd(total['stock_profit']), usd(total['revenue']), usd(total['profit']), p(total['real_margin'])])
+    story = _header('Relatóriu Margin Kategoria',
+                    'Faan realizadu: %s – %s (reparasaun remata + faan pesa, molok diskaun). '
+                    'Margin = lukru ÷ folin sosa.' % (d1.strftime('%d/%m/%Y'), d2.strftime('%d/%m/%Y')))
+    story.append(_table(data, [3.3 * cm, 1.6 * cm, 1.2 * cm, 1.0 * cm, 1.9 * cm, 1.9 * cm, 1.8 * cm, 1.9 * cm, 1.8 * cm, 1.6 * cm],
+                        align_right=(1, 2, 3, 4, 5, 6, 7, 8, 9), total_row=True, font=7))
+    return _render(story)

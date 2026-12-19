@@ -555,7 +555,7 @@ class CatalogTests(BaseCase):
         from pathlib import Path
         from django.conf import settings
         from custom.catalog import CATALOG
-        for name, slug, abbr, color in CATALOG:
+        for name, slug, abbr, color, margin in CATALOG:
             self.assertTrue((Path(settings.BASE_DIR) / 'main/static/Image/category' / ('%s.png' % slug)).exists(), slug)
 
 
@@ -631,6 +631,96 @@ class ScaleTests(BaseCase):
         self.login(self.admin)
         with self.assertNumQueries(5):
             self.client.get(reverse('customer-list'))
+
+
+class MarginTests(BaseCase):
+    """Margin kategoria (ba owner): margin lista vs alvu PDF, valór stock, margin realizadu."""
+
+    def setUp(self):
+        from custom.catalog import NAMES
+        self.eng = Category.objects.create(name='Engine Components')       # alvu 30%
+        self.elc = Category.objects.create(name='Electrical')              # alvu 32%
+        self.a = Part.objects.create(sku='A', name='Piston', category=self.eng, purchase_price=10, selling_price=13)
+        self.b = Part.objects.create(sku='B', name='Busi', category=self.elc, purchase_price=10, selling_price=12)
+        register_movement(self.a, StockMovement.IN, 5)
+        register_movement(self.b, StockMovement.IN, 4)
+
+    def rows(self, **params):
+        self.login(self.owner)
+        r = self.client.get(reverse('margin-category'), params)
+        self.assertEqual(r.status_code, 200)
+        return {x['name']: x for x in r.context['rows']}, r.context['total'], r
+
+    def test_list_margin_target_and_stock_values(self):
+        rows, total, r = self.rows()
+        e, el = rows['Engine Components'], rows['Electrical']
+        self.assertEqual((e['list_margin'], e['target'], e['meets_target']), (Decimal('30'), 30, True))
+        self.assertEqual((el['list_margin'], el['target'], el['meets_target']), (Decimal('20'), 32, False))
+        self.assertEqual((e['stock_cost'], e['stock_sell'], e['stock_profit']), (Decimal('50'), Decimal('65'), Decimal('15')))
+        self.assertEqual((el['stock_cost'], el['stock_sell'], el['stock_profit']), (Decimal('40'), Decimal('48'), Decimal('8')))
+        self.assertIn('Tanpa kategoria', rows)                                # pesa P1 la iha kategoria
+        self.assertContains(r, 'Kuran')
+        self.assertContains(r, 'OK')
+
+    def test_realized_margin_from_repairs_and_sales_within_period(self):
+        from datetime import date
+        from django.utils import timezone
+        from kios.models import Sale, SaleItem
+        from repairs.models import RepairPart
+        rep = self.new_repair(Repair.COMPLETED, self.tech, 'x')
+        RepairPart.objects.create(repair=rep, part=self.a, quantity=2, unit_price=13)        # rendimentu 26, kustu 20
+        old = self.new_repair(Repair.COMPLETED, self.tech, 'x')
+        Repair.objects.filter(pk=old.pk).update(created_at=timezone.make_aware(timezone.datetime(2020, 1, 5)))
+        RepairPart.objects.create(repair=old, part=self.a, quantity=9, unit_price=13)        # likar períodu
+        open_rep = self.new_repair(Repair.IN_PROGRESS, self.tech, 'x')
+        RepairPart.objects.create(repair=open_rep, part=self.a, quantity=7, unit_price=13)   # seidauk remata
+        sale = Sale.objects.create(cashier=self.cashier)
+        SaleItem.objects.create(sale=sale, part=self.b, quantity=1, unit_price=12, purchase_price=10)
+        void = Sale.objects.create(cashier=self.cashier, status='void')
+        SaleItem.objects.create(sale=void, part=self.b, quantity=5, unit_price=12, purchase_price=10)
+        rows, total, _ = self.rows()
+        e, el = rows['Engine Components'], rows['Electrical']
+        self.assertEqual((e['sold_units'], e['revenue'], e['cost'], e['profit'], e['real_margin']),
+                         (2, Decimal('26'), Decimal('20'), Decimal('6'), Decimal('30')))
+        self.assertEqual((el['sold_units'], el['revenue'], el['profit'], el['real_margin']), (1, Decimal('12'), Decimal('2'), Decimal('20')))
+        self.assertEqual((total['revenue'], total['profit']), (Decimal('38'), Decimal('8')))
+        # períodu 2020: de'it reparasaun tuan
+        rows, total, _ = self.rows(date_from='2020-01-01', date_to='2020-12-31')
+        self.assertEqual((rows['Engine Components']['sold_units'], rows['Engine Components']['revenue']), (9, Decimal('117')))
+
+    def test_catalog_only_filter_matches_pdf_margins(self):
+        from django.core.management import call_command
+        from io import StringIO
+        call_command('import_price_list', stdout=StringIO())
+        self.login(self.owner)
+        r = self.client.get(reverse('margin-category'), {'src': 'hnd'})
+        rows = {x['name']: x for x in r.context['rows']}
+        for name, target in [('Engine Components', 30), ('Transmission', 28), ('Electrical', 32), ('Frame & Suspension', 25),
+                             ('Body Parts', 35), ('Brake System', 30), ('Maintenance Supplies', 40)]:
+            self.assertAlmostEqual(float(rows[name]['list_margin']), target, delta=0.6, msg=name)   # margin lista = alvu PDF
+            self.assertTrue(rows[name]['meets_target'], name)
+        self.assertNotIn('Tanpa kategoria', rows)                           # P1/A/B la iha SKU HND-
+        self.assertEqual(r.context['total']['parts'], 90)
+        self.assertAlmostEqual(float(r.context['total']['list_margin']), 30.4, delta=0.3)     # ROI iha PDF = 30,4%
+        self.assertContains(r, "Katálogu Honda (SKU HND-*) de'it")
+        all_rows = self.client.get(reverse('margin-category')).context['total']['parts']
+        self.assertEqual(all_rows, 93)                                      # 90 katálogu + P1 + A + B
+        pdf = self.client.get(reverse('reports') + '?type=margin&src=hnd&date_from=2020-01-01&date_to=2100-01-01')
+        self.assertTrue(pdf.content.startswith(b'%PDF'))
+
+    def test_permissions_and_pdf(self):
+        for u in (self.admin, self.owner):
+            self.login(u)
+            self.assertEqual(self.client.get(reverse('margin-category')).status_code, 200)
+        for u in (self.cashier, self.tech):
+            self.login(u)
+            self.assertEqual(self.client.get(reverse('margin-category')).status_code, 403)
+        self.login(self.owner)
+        r = self.client.get(reverse('reports') + '?type=margin&date_from=2020-01-01&date_to=2100-01-01')
+        self.assertEqual(r['Content-Type'], 'application/pdf')
+        self.assertTrue(r.content.startswith(b'%PDF'))
+        sidebar = self.client.get(reverse('dashboard')).content.decode()
+        self.assertIn('Margin Kategoria', sidebar)
 
 
 class ReportTests(BaseCase):

@@ -46,7 +46,7 @@ Atu kria admin rasik: `python manage.py createsuperuser` (papél otomátiku `adm
 | `admin` | `admin` | Hotu: inventory (stock tama/sai), kategoria, supplier, kliente, ekipamentu, **etapa reparasaun hotu**, hamoos reparasaun, **Faan Pesa** + anula faan, reports, utilizadór, activity log |
 | `kasir` | `cashier` | **Faan Pesa** (faan sasán) no istória faan rasik; **etapa reparasaun hotu** (rejistu, diagnóstiku, hili mekániku, uza pesa, hahú, remata); kliente/ekipamentu; haree pesa-rezerva. La bele: stock tama/sai, hamoos reparasaun, anula faan, reports, utilizadór |
 | `zin`, `anata`, `abosa` | `technician` | **Haree de'it** reparasaun ne'ebé hili ba nia, pesa, kliente no ekipamentu |
-| `nain` | `owner` | Haree de'it (read-only): dashboard, stock, reparasaun, reports PDF |
+| `nain` | `owner` | Haree de'it (read-only): dashboard, stock, reparasaun, reports PDF no **Margin Kategoria** |
 
 ## 🗄️ Database = ERD dosen
 Tabel no kolun tuir ERD (10 tabel). Kolun **tambahan** (la iha iha ERD, presiza ba alur/fitur) marka ho ★:
@@ -109,6 +109,13 @@ Lista **Kliente, Ekipamentu, Reparasaun, Pesa, Movimentu, Activity Log, Faan** u
 - `python manage.py sync_categories` — pasa pesa tuan (ex: husi Excel) ba 7 kategoria ne'e tuir naran; kategoria tuan ne'ebé mamuk hamoos;
   pesa ne'ebé naran la klaru husik mamuk. `import_excel` uza kategoria ne'e mós.
 - Lista pesa iha *filter* kategoria (butaun ikon + total) no badge kategoria; PDF orijinál iha `data/`.
+
+## 📊 Margin Kategoria (admin no owner)
+Menu *Margin Kategoria* (`/Reports/margin/`, PDF: *Reports → Margin kategoria pesa*): kada kategoria hatudu
+**margin lista** (folin faan vs sosa) kompara ho **alvu iha PDF** (Engine 30%, Transmission 28%, Electrical 32%, Frame & Suspension 25%,
+Body Parts 35%, Brake System 30%, Maintenance Supplies 40%) ho status ✓/✗, **valór stock** (sosa/faan), **potensiál lukru**,
+no **margin realizadu** (pesa uza iha reparasaun *remata* + faan pesa iha períodu, molok diskaun) ho grafiku. Margin = lukru ÷ folin sosa.
+Filtru *Sumber pesa*: **Katálogu Honda de'it** (SKU `HND-*`) — margin sebanding loloos ho PDF (30,4% total); *Pesa hotu* inklui impor Excel ho markup aas liu.
 
 ## 🛒 Faan Pesa (modulu tambahan) — faan sasán ho scanner QR/barcode
 Admin no kasir: menu **Faan Pesa** (`/FaanPesa/`; naran menu bele troka iha `.env`: `SALES_NAME`, prefiksu invoice `SALES_PREFIX=FP`). Scanner USB (ex. Qoltec, mode keyboard: kódigu + Enter) bele lee **QR code** no barcode —

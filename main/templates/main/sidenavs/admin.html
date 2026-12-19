@@ -23,6 +23,7 @@
 <h5 class="sidenav-heading">Reports</h5>
 <ul class="side-menu list-unstyled">
   <li><a href="{% url 'reports' %}" class="{% if request.path == '/Reports/' %}active{% endif %}"><i class="fa fa-file-pdf"></i><span class="menu-text"> Reports (PDF)</span></a></li>
+  <li><a href="{% url 'margin-category' %}" class="{% if '/Reports/margin' in request.path %}active{% endif %}"><i class="fa fa-percentage"></i><span class="menu-text"> Margin Kategoria</span></a></li>
 </ul>
 <h5 class="sidenav-heading">Sistema</h5>
 <ul class="side-menu list-unstyled">

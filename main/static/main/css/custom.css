@@ -146,3 +146,24 @@ body.auth { min-height: 100vh; background: radial-gradient(circle at 20% 20%, #b
 .cat-badge img { vertical-align: -4px; margin-right: 2px; }
 .cat-chip { margin: 0 .25rem .35rem 0; }
 .cat-chip img { vertical-align: -4px; margin-right: 3px; }
+
+/* ---- HP: keranjang Faan Pesa = kartu per barang; tabel margin ringkas */
+@media (max-width: 575.98px) {
+  .pos-cart thead { display: none; }
+  .pos-cart tbody tr { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "name del" "qty sub";
+                       align-items: center; gap: .15rem .5rem; padding: .55rem .6rem; border-bottom: 1px solid #eadada; }
+  .pos-cart tbody td { border: 0; padding: .1rem 0; }
+  .pos-cart tbody td:nth-child(1) { grid-area: name; }
+  .pos-cart tbody td:nth-child(2) { display: none !important; }
+  .pos-cart tbody td:nth-child(3) { grid-area: qty; text-align: left; }
+  .pos-cart tbody td:nth-child(3) .qty-group { margin: 0; }
+  .pos-cart tbody td:nth-child(4) { grid-area: sub; text-align: right; font-size: 1.1rem; }
+  .pos-cart tbody td:nth-child(5) { grid-area: del; text-align: right; align-self: start; }
+  .stat-card .num { font-size: 1.35rem; }
+  .stat-card { padding: .8rem .9rem; }
+  .margin-table { font-size: .78rem; }
+  .margin-table th, .margin-table td { padding: .35rem .3rem; }
+  .margin-table .cat-badge { white-space: normal; border-left-width: 3px; }
+  .margin-table .cat-badge img { display: none; }
+  #margin-chart-box { height: 320px; }
+}

@@ -1,15 +1,15 @@
 """Kategoria pesa-rezerva tuir PDF *Honda Parts Price List* (Buy/Sell no ho imajen): 7 kategoria."""
 import re
 
-# (naran, slug ikon, abreviasaun SKU, kór)
+# (naran, slug ikon, abreviasaun SKU, kór, margin alvu % husi PDF)
 CATALOG = [
-    ('Engine Components', 'engine-components', 'ENG', '#c62828'),
-    ('Transmission', 'transmission', 'TRN', '#1565c0'),
-    ('Electrical', 'electrical', 'ELC', '#ef6c00'),
-    ('Frame & Suspension', 'frame-suspension', 'FRM', '#6a1b9a'),
-    ('Body Parts', 'body-parts', 'BDY', '#2e7d32'),
-    ('Brake System', 'brake-system', 'BRK', '#ad1457'),
-    ('Maintenance Supplies', 'maintenance-supplies', 'MNT', '#00695c'),
+    ('Engine Components', 'engine-components', 'ENG', '#c62828', 30),
+    ('Transmission', 'transmission', 'TRN', '#1565c0', 28),
+    ('Electrical', 'electrical', 'ELC', '#ef6c00', 32),
+    ('Frame & Suspension', 'frame-suspension', 'FRM', '#6a1b9a', 25),
+    ('Body Parts', 'body-parts', 'BDY', '#2e7d32', 35),
+    ('Brake System', 'brake-system', 'BRK', '#ad1457', 30),
+    ('Maintenance Supplies', 'maintenance-supplies', 'MNT', '#00695c', 40),
 ]
 NAMES = [c[0] for c in CATALOG]
 BY_NAME = {c[0]: c for c in CATALOG}

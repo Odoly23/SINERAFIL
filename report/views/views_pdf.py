@@ -9,7 +9,7 @@ from inventory.models import Part, StockMovement
 from kios.models import Sale
 from repairs.models import Repair
 from repairs.utils import can_view
-from report import pdf
+from report import margin, pdf
 from report.forms import ReportForm
 
 
@@ -50,6 +50,9 @@ def reports(request):
             qs = qs.filter(movement_type=d['movement'])
             label = dict(StockMovement.TYPE_CHOICES)[d['movement']]
         return pdf_response(pdf.movement_report(qs, d1, d2, label), 'relatoriu-movimentu.pdf', download)
+    if d['type'] == 'margin':
+        rows, total = margin.compute(d1, d2, request.GET.get('src') == 'hnd')
+        return pdf_response(pdf.margin_report(rows, total, d1, d2), 'relatoriu-margin.pdf', download)
     repairs = (Repair.objects.filter(status=Repair.COMPLETED, created_at__date__range=(d1, d2))
                .select_related('customer', 'equipment', 'technician').prefetch_related('parts__part')
                .order_by('created_at', 'id'))

@@ -17,6 +17,7 @@ class ReportForm(forms.Form):
         ('stock', 'Stock pesa-rezerva (atuál)'),
         ('movement', 'Stock tama no sai (movimentu)'),
         ('repair', 'Reparasaun + Faan Pesa / finanseiru'),
+        ('margin', 'Margin kategoria pesa'),
     ]
     type = forms.ChoiceField(label='Tipu relatóriu', choices=TIPU)
     date_from = forms.DateField(label='Husi data', widget=DateInput(), required=False)
@@ -40,3 +41,19 @@ class ReportForm(forms.Form):
         if d['date_from'] > d['date_to']:
             raise forms.ValidationError('Data hahu tenke sei molok data remata.')
         return d
+
+
+class PeriodForm(forms.Form):
+    """Períodu ba margin realizadu (default: fulan ne'e)."""
+    date_from = forms.DateField(label='Husi data', widget=DateInput(), required=False)
+    date_to = forms.DateField(label="To'o data", widget=DateInput(), required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        bootstrap_widgets(self)
+
+    def period(self):
+        today = timezone.localdate()
+        d = self.cleaned_data if self.is_bound and self.is_valid() else {}
+        d1, d2 = d.get('date_from') or today.replace(day=1), d.get('date_to') or today
+        return (d1, d2) if d1 <= d2 else (d2, d1)
