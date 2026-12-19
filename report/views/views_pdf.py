@@ -83,6 +83,8 @@ def part_labels(request):
         except ValueError:
             copies = 1
     elif request.GET.get('low'):
-        qs = qs.filter(stock__lte=F('minimum_stock'))
+        from inventory import replenishment
+        ids = [i.part.pk for i in replenishment.analyse().values() if i.needs_action]
+        qs = qs.filter(pk__in=ids)
     kind = 'code128' if request.GET.get('type') == 'code128' else 'qr'
     return pdf_response(pdf.part_labels(list(qs), copies, kind), 'etiketa-%s.pdf' % kind, bool(request.GET.get('download')))

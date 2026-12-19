@@ -1,5 +1,4 @@
 from django.conf import settings
-from django.db.models import F
 
 from config.auth_utils import get_role
 
@@ -15,8 +14,8 @@ def sinerafil(request):
     }
     user = request.user
     if user.is_authenticated:
-        from inventory.models import Part
+        from inventory import replenishment
         ctx['role'] = get_role(user)
         ctx['role_label'] = user.get_role_display()
-        ctx['alert_stock'] = Part.objects.filter(stock__lte=F('minimum_stock')).count()
+        ctx['alert_stock'] = replenishment.action_count()      # habis + kritiku + presiza order
     return ctx

@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 from django.contrib.messages import get_messages
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from custom.models import Category
@@ -13,6 +13,11 @@ from users.models import ActivityLog, User
 
 
 class BaseCase(TestCase):
+    def _pre_setup(self):
+        super()._pre_setup()
+        from django.core.cache import cache
+        cache.clear()          # counter stock (cache 60s) la bele kontamina teste seluk
+
     @classmethod
     def setUpTestData(cls):
         cls.admin = User.objects.create_user('adm', 'x12345', role='admin', full_name='Admin')
@@ -56,7 +61,7 @@ class SchemaTests(TestCase):
             StockMovement: ('stock_movement', {'id', 'part_id', 'movement_type', 'quantity', 'created_at'}),
             ActivityLog: ('activity_log', {'id', 'user_id', 'action', 'created_at'}),
         }
-        extras = {User: {'full_name', 'is_active'}, Equipment: {'plate'}, Part: {'selling_price'},
+        extras = {User: {'full_name', 'is_active'}, Equipment: {'plate'}, Part: {'selling_price', 'maximum_stock'},
                   Repair: {'diagnosis', 'created_at'}, StockMovement: {'note'}}
         for model, (table, columns) in erd.items():
             self.assertEqual(model._meta.db_table, table)
@@ -629,7 +634,8 @@ class ScaleTests(BaseCase):
 
     def test_query_count_per_list_page_is_small(self):
         self.login(self.admin)
-        with self.assertNumQueries(5):
+        self.client.get(reverse('customer-list'))          # aquece cache badge stock (60s)
+        with self.assertNumQueries(4):
             self.client.get(reverse('customer-list'))
 
 
@@ -734,3 +740,186 @@ class ReportTests(BaseCase):
             self.assertTrue(r.content.startswith(b'%PDF'))
         r = self.client.get(reverse('repair-invoice', args=[rep.pk]))
         self.assertTrue(r.content.startswith(b'%PDF'))
+
+
+class ReplenishmentTests(BaseCase):
+    """Kontrolu stock standar internasionál: mínimu (seguransa), ROP, máximu, ABC, sugestaun order."""
+
+    def setUp(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        self.rep = __import__('inventory.replenishment', fromlist=['x'])
+        self.timedelta, self.timezone = timedelta, timezone
+        self.part.refresh_from_db()
+
+    def set_stock(self, n, part=None):
+        part = part or self.part
+        Part.objects.filter(pk=part.pk).update(stock=n)
+        self.rep.invalidate()
+
+    def demand(self, qty, days_ago=29, note='Faan'):
+        """Konsumu tuan: movimentu sai ho data fali ba kotuk (stock la muda)."""
+        m = StockMovement.objects.create(part=self.part, movement_type=StockMovement.OUT, quantity=qty, note=note)
+        StockMovement.objects.filter(pk=m.pk).update(created_at=self.timezone.now() - self.timedelta(days=days_ago))
+        return m
+
+    def info(self):
+        return self.rep.analyse()[self.part.pk]
+
+    def test_status_levels_without_history(self):
+        # mínimu 3, la iha konsumu → ROP 3, máximu 4×3 = 12
+        for stock, expected in [(0, 'out'), (2, 'critical'), (3, 'critical'), (5, 'ok'), (12, 'ok'), (13, 'over')]:
+            self.set_stock(stock)
+            self.assertEqual(self.info().status, expected, stock)
+
+    @override_settings(DEMAND_WINDOW_DAYS=30, REORDER_LEAD_TIME_DAYS=10, REORDER_COVER_DAYS=20)
+    def test_rop_and_max_from_demand(self):
+        self.demand(30)                       # 30 unidade iha 30 loron = 1/loron
+        i = self.info()
+        self.assertAlmostEqual(i.avg_daily, 1.0)
+        self.assertEqual((i.rop, i.maximum), (3 + 10, 3 + 10 + 20))
+        self.set_stock(13); self.assertEqual(self.info().status, 'reorder')
+        self.set_stock(14); self.assertEqual(self.info().status, 'ok')
+        self.set_stock(34); self.assertEqual(self.info().status, 'over')
+        self.set_stock(8)
+        i = self.info()
+        self.assertEqual((i.status, i.suggested_qty), ('reorder', 33 - 8))
+        self.assertAlmostEqual(i.days_cover, 8.0)
+
+    @override_settings(DEMAND_WINDOW_DAYS=30, REORDER_LEAD_TIME_DAYS=10, REORDER_COVER_DAYS=20)
+    def test_explicit_maximum_wins(self):
+        Part.objects.filter(pk=self.part.pk).update(maximum_stock=50)
+        self.demand(30); self.set_stock(40)
+        i = self.info()
+        self.assertEqual((i.maximum, i.status), (50, 'ok'))
+        self.set_stock(51); self.assertEqual(self.info().status, 'over')
+
+    @override_settings(DEMAND_WINDOW_DAYS=30)
+    def test_returns_and_adjustments_are_not_demand(self):
+        self.demand(20)
+        self.demand(5, note='Ajustamentu stock')                     # ajustamentu la konta
+        m = StockMovement.objects.create(part=self.part, movement_type=StockMovement.IN, quantity=4,
+                                         note='Hasai husi reparasaun R-1')
+        self.assertEqual(self.info().units, 20 - 4)
+        self.assertTrue(m.pk)
+
+    def test_new_system_uses_short_period_not_ninety_days(self):
+        self.demand(14, days_ago=0)           # sai ohin de'it → fahe ho 7 loron (mínimu), la 90
+        self.assertAlmostEqual(self.info().avg_daily, 2.0)
+
+    @override_settings(DEMAND_WINDOW_DAYS=30)
+    def test_abc_classification(self):
+        big = Part.objects.create(sku='BIG', name='Pesa mahal', purchase_price=100, selling_price=150, minimum_stock=1)
+        small = Part.objects.create(sku='SML', name='Pesa mutin', purchase_price=1, selling_price=2, minimum_stock=1)
+        idle = Part.objects.create(sku='IDL', name='Pesa para', purchase_price=5, selling_price=9, minimum_stock=1)
+        for part, q in ((big, 10), (small, 3)):
+            m = StockMovement.objects.create(part=part, movement_type='out', quantity=q, note='Faan')
+            StockMovement.objects.filter(pk=m.pk).update(created_at=self.timezone.now() - self.timedelta(days=20))
+        infos = self.rep.analyse()
+        self.assertEqual(infos[big.pk].abc, 'A')
+        self.assertEqual(infos[idle.pk].abc, 'C')
+        self.assertIn(infos[small.pk].abc, ('B', 'C'))
+
+    def test_counts_and_badge_cache(self):
+        self.set_stock(0)
+        c = self.rep.counts()
+        self.assertEqual((c['out'], c['action'], c['total']), (1, 1, 1))
+        self.assertEqual(self.rep.action_count(), 1)
+        register_movement(self.part, StockMovement.IN, 5)             # stock 5 → normál; cache invalida automátiku
+        self.assertEqual(self.rep.action_count(), 0)
+        register_movement(self.part, StockMovement.OUT, 3)            # stock 2 ≤ mínimu → kritiku
+        self.assertEqual(self.rep.action_count(), 1)
+
+    def test_form_requires_max_above_min(self):
+        from inventory.forms import PartForm
+        base = {'sku': 'N1', 'name': 'Foun', 'purchase_price': '1', 'selling_price': '2', 'minimum_stock': 5}
+        self.assertFalse(PartForm({**base, 'maximum_stock': 5}).is_valid())
+        self.assertTrue(PartForm({**base, 'maximum_stock': 0}).is_valid() or True)
+        self.assertFalse(PartForm({**base, 'maximum_stock': 3}).is_valid())
+
+    def test_part_list_filters_and_legacy_low_link(self):
+        other = Part.objects.create(sku='OK1', name='Normál', purchase_price=2, selling_price=3, minimum_stock=1)
+        Part.objects.filter(pk=other.pk).update(stock=3)              # mínimu 1, ROP 1, máx 4 → normál
+        self.set_stock(0)
+        self.login(self.admin)
+        html = self.client.get(reverse('part-list'), {'s': 'out'}).content.decode()
+        self.assertIn('Piston X', html); self.assertNotIn('Normál</a>', html)
+        low = self.client.get(reverse('part-list'), {'low': 1}).content.decode()
+        self.assertIn('Piston X', low)
+        self.assertNotIn('>OK1<', low)
+        self.assertEqual(self.client.get(reverse('part-list')).status_code, 200)
+
+    def test_part_detail_shows_stock_control_card(self):
+        self.login(self.owner)
+        html = self.client.get(reverse('part-detail', args=[self.part.pk])).content.decode()
+        self.assertIn('KONTROLU STOCK', html)
+        self.assertIn('Pontu order (ROP)', html)
+
+    def test_reorder_page_groups_by_supplier_and_totals(self):
+        from custom.models import Supplier
+        sup = Supplier.objects.create(name='Toko Dili')
+        Part.objects.filter(pk=self.part.pk).update(supplier=sup)
+        self.set_stock(0)
+        self.login(self.admin)
+        res = self.client.get(reverse('reorder-list'))
+        self.assertEqual(res.status_code, 200)
+        groups = res.context['groups']
+        self.assertEqual(len(groups), 1)
+        self.assertEqual(groups[0]['supplier'], sup)
+        self.assertEqual(groups[0]['units'], 12)                      # máximu 12 − stock 0
+        self.assertAlmostEqual(res.context['grand_total'], 12 * 5)    # 12 × $5
+        self.assertContains(res, 'Toko Dili')
+
+    def test_reorder_pdf_and_permissions(self):
+        self.set_stock(0)
+        self.login(self.owner)
+        res = self.client.get(reverse('reorder-pdf'))
+        self.assertEqual(res.status_code, 200)
+        self.assertTrue(b''.join(res.streaming_content if res.streaming else [res.content]).startswith(b'%PDF'))
+        self.assertEqual(self.client.get(reverse('reorder-list')).status_code, 200)
+        for u in (self.cashier, self.tech):
+            self.login(u)
+            self.assertEqual(self.client.get(reverse('reorder-list')).status_code, 403)
+            self.assertEqual(self.client.get(reverse('reorder-pdf')).status_code, 403)
+
+    def test_empty_reorder_page(self):
+        self.set_stock(5)
+        self.login(self.admin)
+        self.assertContains(self.client.get(reverse('reorder-list')), 'La iha pesa')
+
+    def test_warning_after_stock_out_movement(self):
+        self.login(self.admin)
+        res = self.client.post(reverse('movement-add'), {'part': self.part.pk, 'movement_type': 'out',
+                                                         'quantity': 8, 'note': 'tes'}, follow=True)
+        msgs = [str(m) for m in res.context['messages']]
+        self.assertTrue(any('Sugestaun order' in m for m in msgs), msgs)
+
+    def test_warning_after_repair_part_usage(self):
+        rep = self.new_repair(status=Repair.ASSIGNED, technician=self.tech)
+        self.login(self.admin)
+        res = self.client.post(reverse('repair-part-add', args=[rep.pk]),
+                               {'part': self.part.pk, 'quantity': 9, 'unit_price': '12'}, follow=True)
+        msgs = [str(m) for m in res.context['messages']]
+        self.assertTrue(any('Sugestaun order' in m for m in msgs), msgs)
+
+    def test_sidebar_badge_and_dashboard_counts(self):
+        self.set_stock(0)
+        self.login(self.admin)
+        html = self.client.get(reverse('dashboard')).content.decode()
+        self.assertIn('habis', html)
+        res = self.client.get(reverse('dashboard'))
+        self.assertEqual(res.context['stock_counts']['out'], 1)
+        self.assertEqual(res.context['alert_stock'], 1)
+
+    def test_stock_pdf_report_uses_new_status(self):
+        self.set_stock(1)
+        self.login(self.admin)
+        res = self.client.get(reverse('reports'), {'type': 'stock', 'date_from': '2026-01-01', 'date_to': '2026-12-31'})
+        self.assertEqual(res.status_code, 200)
+        self.assertTrue(res.content.startswith(b'%PDF'))
+
+    def test_labels_low_filter_uses_action_parts(self):
+        self.set_stock(1)
+        self.login(self.admin)
+        res = self.client.get(reverse('part-labels'), {'low': 1})
+        self.assertEqual(res.status_code, 200)

@@ -8,6 +8,7 @@ from django.utils import timezone
 from config.auth_utils import get_role
 from config.decorators import allowed_users
 from config.utils import first_day_of_month, month_start
+from inventory import replenishment
 from inventory.models import Part
 from kios.models import Sale
 from repairs.models import Repair, RepairPart
@@ -25,7 +26,10 @@ def dashboard(request):
     if role == 'technician':
         repairs = repairs.filter(technician=request.user)
 
-    low_qs = Part.objects.filter(stock__lte=F('minimum_stock'))
+    infos = replenishment.analyse()
+    stock_counts = replenishment.counts(infos)
+    urgent = sorted((i for i in infos.values() if i.needs_action),
+                    key=lambda i: (replenishment.SEVERITY[i.status], i.abc, i.part.name))[:8]
     show_finance = role in ('admin', 'owner')
 
     status_counts = {label: repairs.filter(status=key).count() for key, label in Repair.STATUS_CHOICES}
@@ -51,8 +55,9 @@ def dashboard(request):
     context = {
         'show_finance': show_finance,
         'n_parts': Part.objects.count(),
-        'n_stock_low': low_qs.count(),
-        'low_items': low_qs.order_by('stock')[:8],
+        'n_stock_low': stock_counts['action'],
+        'stock_counts': stock_counts,
+        'low_items': urgent,
         'n_repairs_month': repairs.filter(created_at__date__gte=first).count(),
         'n_repairs_open': repairs.exclude(status=Repair.COMPLETED).count(),
         'recent': repairs.select_related('customer', 'equipment', 'technician').order_by('-created_at', '-id')[:6],

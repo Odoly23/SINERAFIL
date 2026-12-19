@@ -59,7 +59,7 @@ Tabel no kolun tuir ERD (10 tabel). Kolun **tambahan** (la iha iha ERD, presiza 
 | `equipment` | id, customer_id (FK), name, serial_number | ★ plate (plaka, opsionál) |
 | `category` | id, name | — |
 | `supplier` | id, name, phone | — |
-| `part` | id, sku, name, category_id (FK), supplier_id (FK), stock, minimum_stock, purchase_price | ★ selling_price (folin faan, default ba `unit_price`) |
+| `part` | id, sku, name, category_id (FK), supplier_id (FK), stock, minimum_stock, purchase_price | ★ selling_price (folin faan, default ba `unit_price`), ★ maximum_stock (alvu máximu; 0 = automátiku) |
 | `repair` | id, repair_number, customer_id, equipment_id, technician_id (FK→user), status, service_cost | ★ diagnosis (etapa *Damage Diagnosis*), ★ created_at |
 | `repair_part` | id, repair_id (FK), part_id (FK), quantity, unit_price | — |
 | `stock_movement` | id, part_id (FK), movement_type (`in`/`out`), quantity, created_at | ★ note |
@@ -126,6 +126,25 @@ Faan tama iha relatóriu finanseiru no dashboard (rendimentu + lukru).
 
 **Etiketa QR**: *Spare Parts Data → Print Etiketa QR* (PDF A4, QR husi SKU + naran + folin; `?type=code128` ba barcode linear;
 detallu pesa: *Etiketa QR ×12*). Kole etiketa iha sasán, depois scan iha Faan Pesa.
+
+## 📦 Kontrolu Stock (mínimu / ROP / máximu) — standar inventáriu ofisina
+
+| Konseitu | Formula |
+|---|---|
+| Konsumu mediu/loron | sai neto (la inklui *Ajustamentu*, hasai retorna/anula) ÷ loron (`DEMAND_WINDOW_DAYS`, default 90; sistema foun uza períodu badak, mínimu 7) |
+| **Mínimu** (stock seguransa) | input iha form pesa |
+| **ROP** (pontu order) | mínimu + konsumu/loron × `REORDER_LEAD_TIME_DAYS` (14) |
+| **Máximu** | `maximum_stock`; se 0 → ROP + konsumu × `REORDER_COVER_DAYS` (30); la iha konsumu → 4 × mínimu |
+| Sugestaun order | máximu − stock |
+| ABC | 80% / 15% / 5% husi valór konsumu |
+
+Status: **HABIS** (0) · **KRITIKU** (≤ mínimu) · **PRESIZA ORDER** (≤ ROP) · **NORMÁL** · **SOBRA** (> máximu).
+- Lista pesa: filtru status (`?s=action|out|critical|reorder|ok|over`), kolun Min/ROP/Max, status, ABC.
+- Detallu pesa: kartu "Kontrolu stock" (loron sufisiente, sugestaun order).
+- **Reorder** (`/Inventory/reorder/`, admin + owner): pesa presiza order fahe tuir supplier, total folin, PDF draf order.
+- Badge sidebar + dashboard; avizu bainhira stock sai (movimentu, reparasaun, Faan Pesa) to'o ROP.
+- `python manage.py recommend_minimum [--safety-days 7] [--apply]` rekomenda mínimu husi istória.
+- Konfigurasaun iha `.env`: `REORDER_LEAD_TIME_DAYS`, `REORDER_COVER_DAYS`, `DEMAND_WINDOW_DAYS`.
 
 ## 🧮 Kálkulu
 - `Total reparasaun = service_cost + Σ (quantity × unit_price)`

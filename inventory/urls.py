@@ -8,6 +8,8 @@ urlpatterns = [
     path('edit/<int:pk>/', views.part_edit, name="part-edit"),
     path('delete/<int:pk>/', views.part_delete, name="part-delete"),
 
+    path('reorder/', views.reorder_list, name="reorder-list"),
+    path('reorder/pdf/', views.reorder_pdf, name="reorder-pdf"),
     path('movement/', views.movement_list, name="movement-list"),
     path('movement/add/', views.movement_add, name="movement-add"),
 ]

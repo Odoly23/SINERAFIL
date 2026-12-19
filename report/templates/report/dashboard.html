@@ -4,7 +4,7 @@
 <div class="container-fluid mt-3">
   <div class="row">
     <div class="col-sm-6 col-xl-3 mb-3"><div class="stat-card stat-1"><div class="small">Total pesa-rezerva</div><div class="num">{{ n_parts }}</div><i class="fa fa-cogs"></i></div></div>
-    <div class="col-sm-6 col-xl-3 mb-3"><div class="stat-card stat-2"><div class="small">Stock mínimu</div><div class="num">{{ n_stock_low }}</div><i class="fa fa-exclamation-triangle"></i></div></div>
+    <div class="col-sm-6 col-xl-3 mb-3"><div class="stat-card stat-2"><div class="small">Presiza order</div><div class="num">{{ n_stock_low }}</div><i class="fa fa-exclamation-triangle"></i></div></div>
     <div class="col-sm-6 col-xl-3 mb-3"><div class="stat-card stat-3"><div class="small">Reparasaun fulan ne'e</div><div class="num">{{ n_repairs_month }}</div><i class="fa fa-wrench"></i></div></div>
     {% if show_finance %}
     <div class="col-sm-6 col-xl-3 mb-3"><div class="stat-card stat-4"><div class="small">Rendimentu fulan ne'e <span class="small">(reparasaun + faan pesa)</span></div><div class="num">{{ revenue_month|usd }}</div><i class="fa fa-dollar-sign"></i></div></div>
@@ -14,8 +14,8 @@
   </div>
 
   {% if n_stock_low %}
-  <div class="alert alert-warning"><i class="fa fa-exclamation-triangle"></i> <strong>Alerta stock!</strong> Pesa {{ n_stock_low }} to'o ona stock mínimu.
-    <a href="{% url 'part-list' %}?low=1" class="alert-link">Haree lista</a></div>
+  <div class="alert alert-warning"><i class="fa fa-exclamation-triangle"></i> <strong>Alerta stock!</strong> Pesa {{ n_stock_low }} presiza aksaun: {{ stock_counts.out }} habis · {{ stock_counts.critical }} kritiku · {{ stock_counts.reorder }} to'o pontu order.
+    <a href="{% url 'part-list' %}?s=action" class="alert-link">Haree lista</a>{% if role == "admin" or role == "owner" %} · <a href="{% url 'reorder-list' %}" class="alert-link">Order sugere ({{ stock_counts.order_cost|usd }})</a>{% endif %}</div>
   {% endif %}
 
   <div class="row">
@@ -36,9 +36,9 @@
         <tbody>{% for s in recent %}
           <tr><td><a href="{% url 'repair-detail' s.pk %}">{{ s.repair_number }}</a></td><td>{{ s.customer.name }}</td><td class="d-none d-sm-table-cell">{{ s.equipment.name }}</td><td>{{ s.status|status_badge }}</td><td class="text-right">{{ s.total|usd }}</td></tr>
         {% empty %}<tr><td colspan="5" class="text-center text-muted py-3">Seidauk iha reparasaun.</td></tr>{% endfor %}</tbody></table></div></div></div>
-    <div class="col-lg-5 mb-3"><div class="card"><div class="card-header">PESA HO STOCK MÍNIMU</div>
+    <div class="col-lg-5 mb-3"><div class="card"><div class="card-header">PESA PRESIZA AKSAUN</div>
       <ul class="list-group list-group-flush">
-        {% for p in low_items %}<li class="list-group-item d-flex justify-content-between py-2"><a href="{% url 'part-detail' p.pk %}">{{ p.name|truncatechars:38 }}</a><span class="badge badge-danger align-self-center">{{ p.stock }}</span></li>
+        {% for p in low_items %}<li class="list-group-item d-flex justify-content-between py-2"><a href="{% url 'part-detail' p.part.pk %}">{{ p.part.name|truncatechars:34 }}</a><span class="align-self-center text-nowrap"><span class="badge {{ p.css }}">{{ p.label }}</span> <strong>{{ p.stock }}</strong></span></li>
         {% empty %}<li class="list-group-item text-muted text-center">Stock hotu seguru.</li>{% endfor %}
       </ul></div></div>
   </div>

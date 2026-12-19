@@ -8,7 +8,7 @@ from inventory.models import Part, StockMovement
 class PartForm(forms.ModelForm):
     class Meta:
         model = Part
-        fields = ['sku', 'name', 'category', 'supplier', 'minimum_stock', 'purchase_price', 'selling_price']
+        fields = ['sku', 'name', 'category', 'supplier', 'minimum_stock', 'maximum_stock', 'purchase_price', 'selling_price']
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -23,11 +23,22 @@ class PartForm(forms.ModelForm):
                 Column('supplier', css_class='form-group col-md-6 mb-2'),
             ),
             Row(
-                Column('purchase_price', css_class='form-group col-md-4 mb-2'),
-                Column('selling_price', css_class='form-group col-md-4 mb-2'),
-                Column('minimum_stock', css_class='form-group col-md-4 mb-2'),
+                Column('purchase_price', css_class='form-group col-md-6 mb-2'),
+                Column('selling_price', css_class='form-group col-md-6 mb-2'),
+            ),
+            Row(
+                Column('minimum_stock', css_class='form-group col-md-6 mb-2'),
+                Column('maximum_stock', css_class='form-group col-md-6 mb-2'),
             ),
         )
+
+
+    def clean(self):
+        data = super().clean()
+        mn, mx = data.get('minimum_stock'), data.get('maximum_stock')
+        if mn is not None and mx and mx <= mn:
+            self.add_error('maximum_stock', 'Stock máximu tenke boot liu stock mínimu (ka 0 = automátiku).')
+        return data
 
 
 class StockMovementForm(forms.ModelForm):

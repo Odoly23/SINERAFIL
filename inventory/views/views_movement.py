@@ -8,6 +8,7 @@ from config.decorators import allowed_users
 from config.utils import paginate
 from inventory.forms import StockMovementForm
 from inventory.models import StockMovement
+from inventory import replenishment
 from inventory.utils import StockError, register_movement
 
 LINK = [{'link_name': "movement-list", 'link_text': "Stock In / Stock Out"}]
@@ -48,6 +49,9 @@ def movement_add(request):
             else:
                 log_activity(request.user, 'Stock %s %s x%s' % (d['movement_type'], d['part'].sku, d['quantity']))
                 messages.success(request, 'Stock atualiza ona ho susesu!')
+                warn = replenishment.alert_for(d['part'])
+                if warn and d['movement_type'] == 'out':
+                    messages.warning(request, warn)
                 return redirect('movement-list')
     else:
         form = StockMovementForm()

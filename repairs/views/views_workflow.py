@@ -11,6 +11,7 @@ from config.decorators import allowed_users
 from repairs.forms import AddPartForm, AssignForm, CompleteForm, DiagnosisForm
 from repairs.models import Repair, RepairPart
 from repairs.utils import RepairError, add_part, can_operate, remove_part
+from inventory import replenishment
 from inventory.models import Part
 from inventory.utils import StockError
 
@@ -84,6 +85,9 @@ def repair_part_add(request, pk):
             add_part(repair, d['part'], d['quantity'], d['unit_price'])
             log_activity(request.user, 'Uza pesa %s x%s iha %s' % (d['part'].sku, d['quantity'], repair.repair_number))
             messages.success(request, 'Pesa "%s" aumenta ona; stock redús ho %s.' % (d['part'].name, d['quantity']))
+            warn = replenishment.alert_for(d['part'])
+            if warn:
+                messages.warning(request, warn)
         except (RepairError, StockError) as e:
             messages.error(request, str(e))
     else:

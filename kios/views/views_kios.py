@@ -12,6 +12,7 @@ from config.auth_utils import get_role
 from config.decorators import allowed_users
 from config.utils import paginate
 from customers.models import Customer
+from inventory import replenishment
 from inventory.models import Part
 from kios.models import Sale
 from kios.utils import SaleError, create_sale, find_part, void_sale
@@ -80,6 +81,10 @@ def kios_checkout(request):
     except SaleError as e:
         return JsonResponse({'ok': False, 'error': str(e)}, status=400)
     log_activity(request.user, '%s %s ($ %s)' % (settings.SALES_NAME, sale.invoice_number, sale.total))
+    for item in sale.items.select_related('part'):
+        warn = replenishment.alert_for(item.part)
+        if warn:
+            messages.warning(request, warn)
     return JsonResponse({
         'ok': True, 'invoice': sale.invoice_number, 'total': str(sale.total), 'change': str(sale.change),
         'detail_url': reverse('sale-detail', args=[sale.pk]),

@@ -13,15 +13,20 @@
             {% if role == "admin" %}<a class="btn btn-primary btn-sm" href="{% url 'part-add' %}"><i class="fa fa-plus"></i> Aumenta</a>
             <a class="btn btn-sm btn-success" href="{% url 'movement-add' %}"><i class="fa fa-exchange-alt"></i> Stock Tama / Sai</a>
             <a class="btn btn-sm btn-outline-dark" href="{% url 'part-labels' %}" target="_blank" title="PDF etiketa QR ba pesa hotu"><i class="fa fa-qrcode"></i> Print Etiketa QR</a>{% endif %}
-            {% if low %}
-              <a class="btn btn-sm btn-outline-secondary" href="{% url 'part-list' %}">Haree hotu</a> <span class="badge badge-warning">Stock mínimu de'it</span>
-            {% else %}
-              <a class="btn btn-sm btn-outline-warning" href="{% url 'part-list' %}?low=1"><i class="fa fa-exclamation-triangle"></i> Stock mínimu de'it</a>
-            {% endif %}
+            {% if role == "admin" or role == "owner" %}<a class="btn btn-sm btn-outline-dark" href="{% url 'reorder-list' %}"><i class="fa fa-shopping-basket"></i> Reorder / Order Sugere{% if counts.action %} <span class="badge badge-danger">{{ counts.action }}</span>{% endif %}</a>{% endif %}
+          </div>
+          <div class="mb-2 status-chips">
+            <a class="btn btn-sm {% if not s %}btn-secondary{% else %}btn-outline-secondary{% endif %}" href="?{% if q %}q={{ q|urlencode }}&{% endif %}{% if cat %}cat={{ cat }}{% endif %}">Hotu <span class="badge badge-light">{{ counts.total }}</span></a>
+            <a class="btn btn-sm {% if s == 'action' %}btn-dark{% else %}btn-outline-dark{% endif %}" href="?s=action{% if q %}&q={{ q|urlencode }}{% endif %}{% if cat %}&cat={{ cat }}{% endif %}"><i class="fa fa-bell"></i> Presiza aksaun <span class="badge badge-light">{{ counts.action }}</span></a>
+            <a class="btn btn-sm {% if s == 'out' %}btn-danger{% else %}btn-outline-danger{% endif %}" href="?s=out{% if q %}&q={{ q|urlencode }}{% endif %}{% if cat %}&cat={{ cat }}{% endif %}">Habis <span class="badge badge-light">{{ counts.out }}</span></a>
+            <a class="btn btn-sm {% if s == 'critical' %}btn-orange{% else %}btn-outline-orange{% endif %}" href="?s=critical{% if q %}&q={{ q|urlencode }}{% endif %}{% if cat %}&cat={{ cat }}{% endif %}">Kritiku <span class="badge badge-light">{{ counts.critical }}</span></a>
+            <a class="btn btn-sm {% if s == 'reorder' %}btn-warning{% else %}btn-outline-warning{% endif %}" href="?s=reorder{% if q %}&q={{ q|urlencode }}{% endif %}{% if cat %}&cat={{ cat }}{% endif %}">Presiza order <span class="badge badge-light">{{ counts.reorder }}</span></a>
+            <a class="btn btn-sm {% if s == 'ok' %}btn-success{% else %}btn-outline-success{% endif %}" href="?s=ok{% if q %}&q={{ q|urlencode }}{% endif %}{% if cat %}&cat={{ cat }}{% endif %}">Normál <span class="badge badge-light">{{ counts.ok }}</span></a>
+            <a class="btn btn-sm {% if s == 'over' %}btn-info{% else %}btn-outline-info{% endif %}" href="?s=over{% if q %}&q={{ q|urlencode }}{% endif %}{% if cat %}&cat={{ cat }}{% endif %}">Sobra <span class="badge badge-light">{{ counts.over }}</span></a>
           </div>
           <div class="mb-2">
-            <a class="btn btn-sm cat-chip {% if not cat %}btn-secondary{% else %}btn-outline-secondary{% endif %}" href="?{% if q %}q={{ q|urlencode }}&{% endif %}{% if low %}low=1{% endif %}">Kategoria hotu</a>
-            {% for c in categories %}<a class="btn btn-sm cat-chip {% if cat == c.pk|stringformat:'s' %}btn-maroon{% else %}btn-outline-secondary{% endif %}" href="?{% if q %}q={{ q|urlencode }}&{% endif %}{% if low %}low=1&{% endif %}cat={{ c.pk }}">{{ c|category_badge }} <span class="badge badge-light">{{ c.n }}</span></a>{% endfor %}
+            <a class="btn btn-sm cat-chip {% if not cat %}btn-secondary{% else %}btn-outline-secondary{% endif %}" href="?{% if q %}q={{ q|urlencode }}&{% endif %}{% if s %}s={{ s }}{% endif %}">Kategoria hotu</a>
+            {% for c in categories %}<a class="btn btn-sm cat-chip {% if cat == c.pk|stringformat:'s' %}btn-maroon{% else %}btn-outline-secondary{% endif %}" href="?{% if q %}q={{ q|urlencode }}&{% endif %}{% if s %}s={{ s }}&{% endif %}cat={{ c.pk }}">{{ c|category_badge }} <span class="badge badge-light">{{ c.n }}</span></a>{% endfor %}
           </div>
           {% include 'main/list_search.html' with placeholder='Buka pesa: SKU / naran / kategoria / supplier...' %}
           <div class="table-responsive">
@@ -36,22 +41,26 @@
                 <th data-priority="8">Folin Sosa</th>
                 <th data-priority="4">Folin Faan</th>
                 <th data-priority="2">Stock</th>
-                <th data-priority="10">Mínimu</th>
+                <th data-priority="10">Min / ROP / Max</th>
+                <th data-priority="2">Status</th>
+                <th data-priority="11">ABC</th>
                 <th data-priority="3">Aksaun</th>
                 </tr>
               </thead>
               <tbody>
                 {% for obj in objects %}
-                <tr {% if obj.is_low %}class="row-low"{% endif %}>
-                <td>{{ forloop.counter }}</td>
+                <tr {% if obj.rep.status == "out" or obj.rep.status == "critical" %}class="row-low"{% endif %}>
+                <td>{{ page_obj.start_index|add:forloop.counter0 }}</td>
                 <td>{{ obj.sku }}</td>
                 <td><a href="{% url 'part-detail' obj.pk %}">{{ obj.name }}</a></td>
                 <td>{{ obj.category|category_badge }}</td>
                 <td>{{ obj.supplier|default:'—' }}</td>
                 <td>{{ obj.purchase_price|usd }}</td>
                 <td>{{ obj.selling_price|usd }}</td>
-                <td>{% if obj.stock <= 0 %}<span class="badge badge-danger">HABIS</span>{% else %}<strong class="{% if obj.is_low %}text-danger{% endif %}">{{ obj.stock }}</strong>{% endif %}</td>
-                <td>{{ obj.minimum_stock }}</td>
+                <td><strong>{{ obj.stock }}</strong></td>
+                <td class="text-nowrap small">{{ obj.rep.minimum }} / {{ obj.rep.rop }} / {{ obj.rep.maximum }}</td>
+                <td><span class="badge {{ obj.rep.css }}" title="{{ obj.rep.help }}">{{ obj.rep.label }}</span>{% if obj.rep.needs_action %}<div class="small text-muted">order {{ obj.rep.suggested_qty }}</div>{% endif %}</td>
+                <td><span class="badge badge-secondary">{{ obj.rep.abc }}</span></td>
                 <td><span class="text-nowrap"><a class="btn btn-sm btn-info" href="{% url 'part-detail' obj.pk %}" title="Haree"><i class="fa fa-eye"></i></a> {% if role == "admin" %}<a class="btn btn-sm btn-warning" href="{% url 'part-edit' obj.pk %}" title="Edita"><i class="fa fa-edit"></i></a>{% endif %} {% if role == "admin" %}<a class="btn btn-sm btn-danger" href="{% url 'part-delete' obj.pk %}" title="Hamoos"><i class="fa fa-trash"></i></a>{% endif %}</span></td>
                 </tr>
                 {% endfor %}

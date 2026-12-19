@@ -4,7 +4,8 @@
 </ul>
 <h5 class="sidenav-heading">Inventory Management</h5>
 <ul class="side-menu list-unstyled">
-  <li><a href="{% url 'part-list' %}" class="{% if request.path == '/Inventory/' or '/Inventory/detail' in request.path or '/Inventory/add' in request.path or '/Inventory/edit' in request.path %}active{% endif %}"><i class="fa fa-cogs"></i><span class="menu-text"> Spare Parts Data</span>{% if alert_stock %}<span class="badge badge-warning menu-badge">{{ alert_stock }}</span>{% endif %}</a></li>
+  <li><a href="{% url 'part-list' %}" class="{% if request.path == '/Inventory/' or '/Inventory/detail' in request.path or '/Inventory/add' in request.path or '/Inventory/edit' in request.path %}active{% endif %}"><i class="fa fa-cogs"></i><span class="menu-text"> Spare Parts Data</span>{% if alert_stock %}<span class="badge badge-danger menu-badge">{{ alert_stock }}</span>{% endif %}</a></li>
+  <li><a href="{% url 'reorder-list' %}" class="{% if '/Inventory/reorder' in request.path %}active{% endif %}"><i class="fa fa-shopping-basket"></i><span class="menu-text"> Reorder (Order)</span></a></li>
   <li><a href="{% url 'movement-list' %}" class="{% if '/Inventory/movement' in request.path %}active{% endif %}"><i class="fa fa-exchange-alt"></i><span class="menu-text"> Stock In / Out</span></a></li>
   <li><a href="{% url 'category-list' %}" class="{% if '/custom/category' in request.path %}active{% endif %}"><i class="fa fa-tags"></i><span class="menu-text"> Kategoria</span></a></li>
   <li><a href="{% url 'supplier-list' %}" class="{% if '/custom/supplier' in request.path %}active{% endif %}"><i class="fa fa-truck"></i><span class="menu-text"> Supplier</span></a></li>

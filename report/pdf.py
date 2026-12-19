@@ -98,18 +98,21 @@ def _render(story, pagesize=A4, margins=1.5 * cm):
 
 
 def stock_report(parts):
-    rows = [['Nu', 'SKU', 'Naran pesa', 'Kategoria', 'Supplier', 'Stock', 'Mínimu', 'Folin sosa', 'Valór stock']]
+    from inventory import replenishment
+    infos = replenishment.analyse()
+    rows = [['Nu', 'SKU', 'Naran pesa', 'Kategoria', 'Supplier', 'Stock', 'Min/ROP', 'Folin sosa', 'Valór stock']]
     total = Decimal('0')
     low = 0
     for i, p in enumerate(parts, 1):
         rows.append([i, p.sku, Paragraph(p.name, S_CELL), str(p.category or '—'), Paragraph(str(p.supplier or '—'), S_CELL),
-                     ('%s *' % p.stock) if p.is_low else p.stock, p.minimum_stock,
+                     ('%s *' % p.stock) if infos[p.pk].needs_action else p.stock,
+                     '%s/%s' % (infos[p.pk].minimum, infos[p.pk].rop),
                      usd(p.purchase_price), usd(p.stock_value)])
         total += p.stock_value
-        low += p.is_low
+        low += infos[p.pk].needs_action
     rows.append(['', '', 'TOTÁL', '', '', '', '', '', usd(total)])
     story = _header('Relatóriu Stock Pesa-Rezerva',
-                    'Data: %s · Pesa ho stock mínimu (*): <b>%d</b>' % (timezone.localdate().strftime('%d/%m/%Y'), low))
+                    'Data: %s · Pesa presiza aksaun (*): <b>%d</b>' % (timezone.localdate().strftime('%d/%m/%Y'), low))
     story.append(_table(rows, [0.8 * cm, 2 * cm, 4.8 * cm, 2 * cm, 2.2 * cm, 1.2 * cm, 1.2 * cm, 1.7 * cm, 2 * cm],
                         align_right=(5, 6, 7, 8), total_row=True, font=7))
     return _render(story)
@@ -313,4 +316,26 @@ def margin_report(rows, total, d1, d2):
                     'Margin = lukru ÷ folin sosa.' % (d1.strftime('%d/%m/%Y'), d2.strftime('%d/%m/%Y')))
     story.append(_table(data, [3.3 * cm, 1.6 * cm, 1.2 * cm, 1.0 * cm, 1.9 * cm, 1.9 * cm, 1.8 * cm, 1.9 * cm, 1.8 * cm, 1.6 * cm],
                         align_right=(1, 2, 3, 4, 5, 6, 7, 8, 9), total_row=True, font=7))
+    return _render(story)
+
+
+def reorder_report(groups, grand_total, lead, cover):
+    """Draf order pembelian (purchase order draft): pesa presiza order, fahe tuir supplier."""
+    from inventory import replenishment
+    story = _header('Draf Order Pesa-Rezerva',
+                    'Data: %s · Lead time %s loron · Kobertura %s loron' % (timezone.localdate().strftime('%d/%m/%Y'), lead, cover))
+    if not groups:
+        story.append(Paragraph('Stock hotu seguru — la presiza order.', S_N))
+    for g in groups:
+        sup = g['supplier']
+        story.append(Paragraph('%s%s' % (sup.name if sup else 'Supplier seidauk define',
+                                         (' · %s' % sup.phone) if sup and getattr(sup, 'phone', '') else ''), S_H))
+        rows = [['Nu', 'SKU', 'Naran pesa', 'ABC', 'Status', 'Stock', 'ROP', 'Order', 'Folin', 'Total']]
+        for n, i in enumerate(g['rows'], 1):
+            rows.append([n, i.part.sku, Paragraph(i.part.name, S_CELL), i.abc, replenishment.LABEL[i.status],
+                         i.stock, i.rop, i.suggested_qty, usd(i.unit_cost), usd(i.order_cost)])
+        rows.append(['', '', 'TOTÁL supplier', '', '', '', '', g['units'], '', usd(g['total'])])
+        story.append(_table(rows, [0.8 * cm, 2.2 * cm, 4.6 * cm, 0.9 * cm, 2.3 * cm, 1.1 * cm, 1.1 * cm, 1.3 * cm, 1.6 * cm, 1.9 * cm],
+                            align_right=(5, 6, 7, 8, 9), total_row=True, font=7))
+    story.append(Paragraph('<br/><b>TOTÁL ORDER: %s</b>' % usd(grand_total), S_N))
     return _render(story)

@@ -20,5 +20,7 @@ def register_movement(part, movement_type, quantity, note=''):
     else:
         part.stock += quantity
     part.save(update_fields=['stock'])
+    from inventory import replenishment
+    replenishment.invalidate()
     return StockMovement.objects.create(part=part, movement_type=movement_type, quantity=quantity,
                                         note=(note or '')[:200])

@@ -126,5 +126,10 @@ SHOP_PHONE = config('SHOP_PHONE', default='+670 7777 0000')
 SALES_NAME = config('SALES_NAME', default='Faan Pesa')
 SALES_PREFIX = config('SALES_PREFIX', default='FP')   # prefiksu nú. invoice: FP-AAAAMM-0001
 
+# Kontrolu stock (min/max + reorder point, standar inventáriu ofisina)
+REORDER_LEAD_TIME_DAYS = config('REORDER_LEAD_TIME_DAYS', default=14, cast=int)   # loron husi order to'o pesa tama
+REORDER_COVER_DAYS = config('REORDER_COVER_DAYS', default=30, cast=int)           # siklu order: stock ba loron hira
+DEMAND_WINDOW_DAYS = config('DEMAND_WINDOW_DAYS', default=90, cast=int)           # períodu hodi sura konsumu méd.ia
+
 # Kursu Rupiah per 1 USD (uza de'it bainhira importa Excel)
 KURS_RUPIAH_PER_USD = config('KURS_RUPIAH_PER_USD', default=16000, cast=int)

@@ -7,7 +7,8 @@ from custom.models import Category, Supplier
 
 class Part(models.Model):
     """Tabel PART (ERD): id, sku, name, category_id, supplier_id, stock, minimum_stock, purchase_price.
-    Kolun tambahan: selling_price (folin faan, default ba unit_price iha REPAIR_PART)."""
+    Kolun tambahan: selling_price (folin faan, default ba unit_price iha REPAIR_PART),
+    maximum_stock (alvu stock ba kontrolu min/max)."""
     sku = models.CharField(max_length=40, unique=True, verbose_name='SKU')
     name = models.CharField(max_length=200, verbose_name='Naran Pesa')
     category = models.ForeignKey(Category, null=True, blank=True, on_delete=models.SET_NULL,
@@ -15,7 +16,10 @@ class Part(models.Model):
     supplier = models.ForeignKey(Supplier, null=True, blank=True, on_delete=models.SET_NULL,
                                  related_name='parts', verbose_name='Supplier')
     stock = models.IntegerField(default=0, editable=False, verbose_name='Stock')
-    minimum_stock = models.PositiveIntegerField(default=3, verbose_name='Stock Mínimu')
+    minimum_stock = models.PositiveIntegerField(default=3, verbose_name='Stock Mínimu (seguransa)',
+                                                help_text="Stock seguransa (safety stock): iha nível ne'e ka ki'ik liu = KRITIKU.")
+    maximum_stock = models.PositiveIntegerField(default=0, verbose_name='Stock Máximu (alvu)',   # tambahan
+                                                help_text='Alvu bainhira order. 0 = sistema kalkula automátiku husi konsumu.')
     purchase_price = models.DecimalField(max_digits=12, decimal_places=2, default=0, verbose_name='Folin Sosa (USD)')
     selling_price = models.DecimalField(max_digits=12, decimal_places=2, default=0, verbose_name='Folin Faan (USD)')  # tambahan
 
