@@ -1,0 +1,32 @@
+{% extends "main/layout.html" %}
+{% load sinerafil_tags %}
+{% block content %}
+<div class="container-fluid mt-3">
+  <div class="card">
+    <div class="card-header"><i class="fa fa-money-bill-wave"> {{ legend|upper }}</i></div>
+    <div class="card-body">
+      <div class="mb-2">
+        {% if role == 'owner' %}<a class="btn btn-primary btn-sm" href="{% url 'salary-add' %}"><i class="fa fa-plus"></i> Fó saláriu</a>{% endif %}
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'repair-recap' %}">Rekapitulasaun</a>
+      </div>
+      <div class="mb-2">
+        <a class="btn btn-sm cat-chip {% if not tech %}btn-secondary{% else %}btn-outline-secondary{% endif %}" href="?">Mekániku hotu</a>
+        {% for t in techs %}<a class="btn btn-sm cat-chip {% if tech == t.pk|stringformat:'s' %}btn-maroon{% else %}btn-outline-secondary{% endif %}" href="?tech={{ t.pk }}">{{ t.display_name }}</a>{% endfor %}
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover">
+          <thead><tr><th>Fulan</th><th>Mekániku</th><th class="text-right">Saláriu</th><th class="d-none d-sm-table-cell">Observasaun</th>{% if role == 'owner' %}<th></th>{% endif %}</tr></thead>
+          <tbody>
+          {% for s in objects %}
+            <tr><td>{{ s.period|date:'m/Y' }}</td><td>{{ s.technician.display_name }}</td><td class="text-right">{{ s.amount|usd }}</td>
+            <td class="d-none d-sm-table-cell small">{{ s.note|default:'—' }}</td>
+            {% if role == 'owner' %}<td class="text-right"><a class="btn btn-sm btn-danger" href="{% url 'salary-delete' s.pk %}" title="Hamoos"><i class="fa fa-trash"></i></a></td>{% endif %}</tr>
+          {% empty %}<tr><td colspan="5" class="text-center text-muted py-3">Seidauk iha saláriu.</td></tr>{% endfor %}
+          </tbody>
+          {% if objects %}<tfoot><tr class="font-weight-bold"><td colspan="2">Total</td><td class="text-right">{{ total|usd }}</td><td colspan="2"></td></tr></tfoot>{% endif %}
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

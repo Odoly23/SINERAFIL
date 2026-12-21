@@ -5,6 +5,7 @@
   <li><a href="{% url 'reorder-list' %}" class="{% if '/Inventory/reorder' in request.path %}active{% endif %}"><i class="fa fa-shopping-basket"></i><span class="menu-text"> Pedidu Sosa</span></a></li>
   <li><a href="{% url 'movement-list' %}" class="{% if '/Inventory/movement' in request.path %}active{% endif %}"><i class="fa fa-exchange-alt"></i><span class="menu-text"> Stock Tama / Sai</span></a></li>
   <li><a href="{% url 'repair-list' %}" class="{% if '/Repairs/' in request.path %}active{% endif %}"><i class="fa fa-wrench"></i><span class="menu-text"> Reparasaun</span></a></li>
+  <li><a href="{% url 'salary-list' %}" class="{% if '/Repairs/salary' in request.path or '/Repairs/recap' in request.path %}active{% endif %}"><i class="fa fa-money-bill-wave"></i><span class="menu-text"> Saláriu Mekániku</span></a></li>
   <li><a href="{% url 'customer-list' %}" class="{% if '/Customers/' in request.path and 'equipment' not in request.path %}active{% endif %}"><i class="fa fa-users"></i><span class="menu-text"> Dadus Kliente</span></a></li>
   <li><a href="{% url 'equipment-list' %}" class="{% if '/Customers/equipment' in request.path %}active{% endif %}"><i class="fa fa-motorcycle"></i><span class="menu-text"> Dadus Ekipamentu</span></a></li>
 </ul>

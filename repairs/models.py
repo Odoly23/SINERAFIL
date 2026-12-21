@@ -35,6 +35,7 @@ class Repair(models.Model):
     service_cost = models.DecimalField(max_digits=12, decimal_places=2, default=0, verbose_name='Folin Servisu (USD)')
     diagnosis = models.TextField(blank=True, verbose_name='Diagnóstiku Estragu')            # tambahan
     created_at = models.DateTimeField(default=timezone.now, verbose_name='Data Rejistu')    # tambahan
+    completed_at = models.DateTimeField(null=True, blank=True, verbose_name='Data Remata')  # tambahan
 
     class Meta:
         db_table = 'repair'
@@ -49,6 +50,10 @@ class Repair(models.Model):
             prefix = 'RPR-%s-' % timezone.localtime(self.created_at).strftime('%Y%m')
             self.repair_number = next_number(Repair, 'repair_number', prefix)
         super().save(*args, **kwargs)
+
+    @property
+    def done_at(self):
+        return self.completed_at or self.created_at
 
     @property
     def status_index(self):
@@ -88,3 +93,22 @@ class RepairPart(models.Model):
     @property
     def subtotal(self):
         return self.quantity * self.unit_price
+
+
+class Salary(models.Model):
+    """★ Modulu tambahan (la iha iha ERD): saláriu mekániku ne'ebé na'in ofisina fó kada fulan."""
+    technician = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='salaries',
+                                   verbose_name='Mekániku')
+    period = models.DateField(verbose_name='Fulan')                      # loron 1 husi fulan saláriu nian
+    amount = models.DecimalField(max_digits=12, decimal_places=2, verbose_name='Saláriu (USD)')
+    note = models.CharField(max_length=200, blank=True, verbose_name='Observasaun')
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL,
+                                   related_name='+', editable=False)
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+
+    class Meta:
+        db_table = 'salary'
+        ordering = ['-period', '-id']
+
+    def __str__(self):
+        return '%s %s' % (self.technician, self.period.strftime('%m/%Y'))

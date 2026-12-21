@@ -8,6 +8,10 @@ urlpatterns = [
     path('edit/<int:pk>/', views.repair_edit, name="repair-edit"),
     path('delete/<int:pk>/', views.repair_delete, name="repair-delete"),
 
+    path('recap/', views.repair_recap, name="repair-recap"),
+    path('salary/', views.salary_list, name="salary-list"),
+    path('salary/add/', views.salary_add, name="salary-add"),
+    path('salary/delete/<int:pk>/', views.salary_delete, name="salary-delete"),
     path('parts/search/', views.part_search, name="repair-part-search"),
     path('<int:pk>/diagnose/', views.repair_diagnose, name="repair-diagnose"),
     path('<int:pk>/assign/', views.repair_assign, name="repair-assign"),

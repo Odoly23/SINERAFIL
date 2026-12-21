@@ -60,7 +60,7 @@ Tabel no kolun tuir ERD (10 tabel). Kolun **tambahan** (la iha iha ERD, presiza 
 | `category` | id, name | — |
 | `supplier` | id, name, phone | — |
 | `part` | id, sku, name, category_id (FK), supplier_id (FK), stock, minimum_stock, purchase_price | ★ selling_price (folin faan, default ba `unit_price`), ★ maximum_stock (alvu máximu; 0 = automátiku) |
-| `repair` | id, repair_number, customer_id, equipment_id, technician_id (FK→user), status, service_cost | ★ diagnosis (etapa *Damage Diagnosis*), ★ created_at |
+| `repair` | id, repair_number, customer_id, equipment_id, technician_id (FK→user), status, service_cost | ★ diagnosis (etapa *Damage Diagnosis*), ★ created_at, ★ completed_at |
 | `repair_part` | id, repair_id (FK), part_id (FK), quantity, unit_price | — |
 | `stock_movement` | id, part_id (FK), movement_type (`in`/`out`), quantity, created_at | ★ note |
 
@@ -126,6 +126,10 @@ Faan tama iha relatóriu finanseiru no dashboard (rendimentu + lukru).
 
 **Etiketa QR**: *Dadus Pesa-Rezerva → Imprime Etiketa QR* (PDF A4, QR husi SKU + naran + folin; `?type=code128` ba barcode linear;
 detallu pesa: *Etiketa QR ×12*). Kole etiketa iha sasán, depois scan iha Faan Pesa.
+
+## 👷 Rekapitulasaun no Saláriu Mekániku (modulu tambahan)
+- Mekániku ne'ebé login haree de'it **Rekapitulasaun no Saláriu** (`/Repairs/recap/`): reparasaun remata kada fulan, total *folin servisu* no saláriu ne'ebé na'in ofisina fó. Menu mekániku: Painél, Rekapitulasaun, Reparasaun Hau-nian.
+- **Na'in ofisina (owner)** mak fó saláriu (`/Repairs/salary/`, tabela ★ `salary`); admin haree de'it.
 
 ## 📦 Kontrolu Stock (mínimu / ROP / máximu) — standar inventáriu ofisina
 

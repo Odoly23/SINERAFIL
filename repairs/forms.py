@@ -8,7 +8,7 @@ from config.forms import bootstrap_widgets, make_helper
 from customers.models import Equipment
 from customers.quick import resolve_customer_equipment
 from inventory.models import Part
-from repairs.models import Repair
+from repairs.models import Repair, Salary
 from users.models import User
 
 
@@ -139,3 +139,34 @@ class AddPartForm(forms.Form):
         super().__init__(*args, **kwargs)
         bootstrap_widgets(self)
         self.fields['part'].widget = forms.HiddenInput()
+
+
+class SalaryForm(forms.ModelForm):
+    """Na'in ofisina fó saláriu ba mekániku (kada fulan)."""
+    period = forms.DateField(label='Fulan', input_formats=['%Y-%m', '%Y-%m-%d'],
+                             widget=forms.TextInput(attrs={'type': 'month'}))
+
+    class Meta:
+        model = Salary
+        fields = ['technician', 'period', 'amount', 'note']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        bootstrap_widgets(self)
+        self.fields['technician'].queryset = User.objects.filter(role=User.TECHNICIAN, is_active=True)
+        self.fields['technician'].label_from_instance = lambda u: u.display_name
+        self.fields['amount'].widget.attrs.update({'min': '0', 'step': '0.01'})
+        self.helper = make_helper(
+            Row(Column('technician', css_class='form-group col-md-4 mb-2'),
+                Column('period', css_class='form-group col-md-3 mb-2'),
+                Column('amount', css_class='form-group col-md-2 mb-2'),
+                Column('note', css_class='form-group col-md-3 mb-2')))
+
+    def clean_period(self):
+        return self.cleaned_data['period'].replace(day=1)
+
+    def clean_amount(self):
+        a = self.cleaned_data['amount']
+        if a <= 0:
+            raise forms.ValidationError('Saláriu tenke boot liu 0.')
+        return a

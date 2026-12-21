@@ -1,5 +1,6 @@
 """Etapa reparasaun tuir flowchart: Diagnosis -> Assign -> Pesa-Rezerva -> Process -> Completion."""
 from django.contrib import messages
+from django.utils import timezone
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.http import JsonResponse
@@ -141,6 +142,7 @@ def repair_complete(request, pk):
     if form.is_valid():
         obj = form.save(commit=False)
         obj.status = Repair.COMPLETED
+        obj.completed_at = timezone.now()
         obj.save()
         log_activity(request.user, 'Konfirma remata %s' % obj.repair_number)
         messages.success(request, 'Reparasaun remata ona. Fatura bele print.')

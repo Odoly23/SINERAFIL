@@ -62,7 +62,7 @@ class SchemaTests(TestCase):
             ActivityLog: ('activity_log', {'id', 'user_id', 'action', 'created_at'}),
         }
         extras = {User: {'full_name', 'is_active'}, Equipment: {'plate'}, Part: {'selling_price', 'maximum_stock'},
-                  Repair: {'diagnosis', 'created_at'}, StockMovement: {'note'}}
+                  Repair: {'diagnosis', 'created_at', 'completed_at'}, StockMovement: {'note'}}
         for model, (table, columns) in erd.items():
             self.assertEqual(model._meta.db_table, table)
             self.assertEqual(self.cols(model), columns | extras.get(model, set()), table)
@@ -981,3 +981,74 @@ class SaleCustomerTypedTests(BaseCase):
         html = self.client.get(reverse('kios')).content.decode()
         self.assertIn('id="customer"', html)
         self.assertNotIn('<select id="customer"', html)
+
+
+class SalaryRecapTests(BaseCase):
+    """Mekániku haree de'it rekapitulasaun (folin servisu + saláriu); na'in ofisina mak fó saláriu."""
+
+    def done_repair(self, tech, cost, who=None):
+        from django.utils import timezone
+        r = self.new_repair(status=Repair.COMPLETED, technician=tech)
+        Repair.objects.filter(pk=r.pk).update(service_cost=cost, completed_at=timezone.now())
+        return r
+
+    def test_owner_gives_salary_and_technician_sees_only_own(self):
+        from repairs.models import Salary
+        self.done_repair(self.tech, 20); self.done_repair(self.tech, 15); self.done_repair(self.tech2, 99)
+        self.login(self.owner)
+        today = timezone_today = __import__('django.utils.timezone', fromlist=['x']).localdate()
+        res = self.client.post(reverse('salary-add'), {'technician': self.tech.pk, 'period': today.strftime('%Y-%m'),
+                                                       'amount': '300', 'note': 'Fulan ne\'e'})
+        self.assertEqual(res.status_code, 302)
+        sal = Salary.objects.get()
+        self.assertEqual((sal.period.day, str(sal.amount), sal.created_by), (1, '300.00', self.owner))
+        self.login(self.tech)
+        res = self.client.get(reverse('repair-recap'))
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(len(res.context['done']), 2)
+        self.assertEqual(str(res.context['total']), '35.00')           # 99 husi mekániku seluk la tama
+        self.assertEqual(float(res.context['salary_month']), 300.0)
+        self.assertEqual(res.context['tech'], self.tech)
+        # tech2 la haree saláriu mekániku seluk, mesmu ho ?tech=
+        self.login(self.tech2)
+        res = self.client.get(reverse('repair-recap'), {'tech': self.tech.pk})
+        self.assertEqual(res.context['tech'], self.tech2)
+        self.assertEqual(str(res.context['salary_month']), '0')
+
+    def test_technician_cannot_manage_salary(self):
+        from repairs.models import Salary
+        s = Salary.objects.create(technician=self.tech, period='2026-12-01', amount=100)
+        for u in (self.tech, self.cashier):
+            self.login(u)
+            for name, args in (('salary-list', []), ('salary-add', []), ('salary-delete', [s.pk])):
+                self.assertEqual(self.client.get(reverse(name, args=args)).status_code, 403, (u, name))
+        self.login(self.admin)                                            # admin haree de'it
+        self.assertEqual(self.client.get(reverse('salary-list')).status_code, 200)
+        self.assertEqual(self.client.get(reverse('salary-add')).status_code, 403)
+        self.assertEqual(self.client.post(reverse('salary-delete', args=[s.pk])).status_code, 403)
+        self.assertEqual(Salary.objects.count(), 1)
+
+    def test_owner_can_delete_and_invalid_amount_rejected(self):
+        from repairs.models import Salary
+        self.login(self.owner)
+        bad = self.client.post(reverse('salary-add'), {'technician': self.tech.pk, 'period': '2026-12', 'amount': '0'})
+        self.assertEqual(bad.status_code, 200)
+        self.assertEqual(Salary.objects.count(), 0)
+        s = Salary.objects.create(technician=self.tech, period='2026-12-01', amount=100)
+        self.client.post(reverse('salary-delete', args=[s.pk]))
+        self.assertEqual(Salary.objects.count(), 0)
+
+    def test_owner_recap_picks_technician_and_month(self):
+        self.done_repair(self.tech, 40)
+        self.login(self.owner)
+        res = self.client.get(reverse('repair-recap'), {'tech': self.tech.pk})
+        self.assertEqual(str(res.context['total']), '40.00')
+        old = self.client.get(reverse('repair-recap'), {'tech': self.tech.pk, 'm': '2020-01'})
+        self.assertEqual(old.context['done'], [])
+
+    def test_technician_menu_is_trimmed(self):
+        self.login(self.tech)
+        html = self.client.get(reverse('dashboard')).content.decode()
+        self.assertIn('Rekapitulasaun no Saláriu', html)
+        self.assertNotIn('Dadus Kliente', html)
+        self.assertNotIn('/Inventory/', html.split('<div class="page">')[0])

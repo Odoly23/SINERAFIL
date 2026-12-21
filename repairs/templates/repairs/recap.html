@@ -1,0 +1,66 @@
+{% extends "main/layout.html" %}
+{% load sinerafil_tags %}
+{% block content %}
+<div class="container-fluid mt-3">
+  <div class="card mb-3">
+    <div class="card-header"><i class="fa fa-clipboard-list"></i> {{ legend|upper }}{% if role != 'technician' and tech %} — {{ tech.display_name }}{% endif %}</div>
+    <div class="card-body">
+      <div class="d-flex flex-wrap align-items-center mb-3">
+        <a class="btn btn-sm btn-outline-secondary" href="?m={{ prev|date:'Y-m' }}{% if role != 'technician' and tech %}&tech={{ tech.pk }}{% endif %}"><i class="fa fa-chevron-left"></i></a>
+        <strong class="mx-3">{{ month|date:'m/Y' }}</strong>
+        <a class="btn btn-sm btn-outline-secondary" href="?m={{ next|date:'Y-m' }}{% if role != 'technician' and tech %}&tech={{ tech.pk }}{% endif %}"><i class="fa fa-chevron-right"></i></a>
+        {% if role != 'technician' %}
+        <form method="get" class="form-inline ml-md-4 mt-2 mt-md-0">
+          <input type="hidden" name="m" value="{{ month|date:'Y-m' }}">
+          <select name="tech" class="form-control form-control-sm mr-2" onchange="this.form.submit()">
+            {% for t in techs %}<option value="{{ t.pk }}" {% if tech and t.pk == tech.pk %}selected{% endif %}>{{ t.display_name }}</option>{% endfor %}
+          </select>
+        </form>
+        {% endif %}
+      </div>
+      <div class="row text-center">
+        <div class="col-6 col-md-3 mb-2"><div class="h3 mb-0">{{ done|length }}</div><small>Reparasaun remata</small></div>
+        <div class="col-6 col-md-3 mb-2"><div class="h3 mb-0 text-maroon">{{ total|usd }}</div><small>Folin servisu (fulan ne'e)</small></div>
+        <div class="col-6 col-md-3 mb-2"><div class="h3 mb-0 text-success">{{ salary_month|usd }}</div><small>Saláriu simu (fulan ne'e)</small></div>
+        <div class="col-6 col-md-3 mb-2"><div class="h3 mb-0">{{ year_total|usd }}</div><small>Saláriu tinan {{ month.year }}</small></div>
+      </div>
+      <p class="small text-muted mb-0">Pájina ne'e ba haree de'it. Saláriu fó husi na'in ofisina.</p>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-7 mb-3">
+      <div class="card">
+        <div class="card-header"><i class="fa fa-wrench"></i> REPARASAUN REMATA — {{ month|date:'m/Y' }}</div>
+        <div class="table-responsive">
+          <table class="table table-sm mb-0">
+            <thead><tr><th>Nú.</th><th class="d-none d-sm-table-cell">Data</th><th class="d-none d-sm-table-cell">Kliente</th><th class="d-none d-md-table-cell">Motór</th><th class="text-right">Folin servisu</th></tr></thead>
+            <tbody>
+            {% for r in done %}
+              <tr><td class="text-nowrap"><a href="{% url 'repair-detail' r.pk %}">{{ r.repair_number }}</a><div class="small text-muted d-sm-none">{{ r.customer.name }} · {{ r.done_at|date:'d/m' }}</div></td>
+              <td class="d-none d-sm-table-cell text-nowrap">{{ r.done_at|date:'d/m/Y' }}</td><td class="d-none d-sm-table-cell">{{ r.customer.name }}</td>
+              <td class="d-none d-md-table-cell">{{ r.equipment.name }}</td><td class="text-right">{{ r.service_cost|usd }}</td></tr>
+            {% empty %}<tr><td colspan="5" class="text-center text-muted py-3">Seidauk iha reparasaun remata iha fulan ne'e.</td></tr>{% endfor %}
+            </tbody>
+            {% if done %}<tfoot><tr class="font-weight-bold"><td class="d-sm-none">Total</td><td colspan="4" class="d-none d-sm-table-cell text-right">Total</td><td class="text-right">{{ total|usd }}</td></tr></tfoot>{% endif %}
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5 mb-3">
+      <div class="card">
+        <div class="card-header"><i class="fa fa-money-bill-wave"></i> ISTÓRIA SALÁRIU</div>
+        <div class="table-responsive">
+          <table class="table table-sm mb-0">
+            <thead><tr><th>Fulan</th><th class="text-right">Saláriu</th><th>Observasaun</th></tr></thead>
+            <tbody>
+            {% for s in salaries %}<tr><td>{{ s.period|date:'m/Y' }}</td><td class="text-right">{{ s.amount|usd }}</td><td class="small">{{ s.note|default:'—' }}</td></tr>
+            {% empty %}<tr><td colspan="3" class="text-center text-muted py-3">Seidauk iha saláriu.</td></tr>{% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
