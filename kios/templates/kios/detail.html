@@ -6,7 +6,7 @@
     <div class="col-lg-5 mb-3">
       <div class="card">
         <div class="card-header d-flex justify-content-between"><span><i class="fa fa-receipt"></i> {{ obj.invoice_number }}</span>
-          {% if obj.status == 'completed' %}<span class="badge badge-success align-self-center">Remata</span>{% else %}<span class="badge badge-danger align-self-center">Anulada</span>{% endif %}</div>
+          {% if obj.status == 'completed' %}<span class="badge badge-success align-self-center">Faan ona</span>{% else %}<span class="badge badge-danger align-self-center">Anula ona</span>{% endif %}</div>
         <div class="card-body">
           <table class="table table-sm table-borderless">
             <tr><td>Data</td><td>{{ obj.created_at|date:'d/m/Y H:i' }}</td></tr>

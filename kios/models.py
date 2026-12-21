@@ -11,7 +11,7 @@ class Sale(models.Model):
     """MODULU TAMBAHAN (la iha iha ERD): faan sasán direta iha kios, selu cash USD."""
     COMPLETED = 'completed'
     VOID = 'void'
-    STATUS_CHOICES = [(COMPLETED, 'Remata'), (VOID, 'Anulada')]
+    STATUS_CHOICES = [(COMPLETED, 'Faan ona'), (VOID, 'Anula ona')]
 
     invoice_number = models.CharField(max_length=20, unique=True, editable=False, verbose_name='Nú. Fatura')
     created_at = models.DateTimeField(default=timezone.now, verbose_name='Data')

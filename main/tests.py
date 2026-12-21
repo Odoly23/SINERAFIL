@@ -1103,3 +1103,25 @@ class UpdateStockTests(BaseCase):
                                                            'discount': '0', 'paid': '50'})
         self.assertEqual(res.status_code, 400)
         self.assertIn('Stock hotu', res.json()['error'])
+
+
+class SoldLabelTests(BaseCase):
+    def test_sold_units_and_labels(self):
+        import json
+        self.login(self.cashier)
+        self.client.post(reverse('kios-checkout'), {'cart': json.dumps([{'part': self.part.pk, 'qty': 3}]), 'discount': '0', 'paid': '100'})
+        self.login(self.admin)
+        html = self.client.get(reverse('part-list')).content.decode()
+        self.assertIn('Faan ona 3', html)
+        self.assertIn('Faan ona (Faan Pesa)', self.client.get(reverse('part-detail', args=[self.part.pk])).content.decode())
+        self.assertIn('Faan ona', self.client.get(reverse('sale-list')).content.decode())
+
+    def test_voided_sale_not_counted(self):
+        import json
+        from kios.models import Sale
+        self.login(self.cashier)
+        self.client.post(reverse('kios-checkout'), {'cart': json.dumps([{'part': self.part.pk, 'qty': 2}]), 'discount': '0', 'paid': '100'})
+        self.login(self.admin)
+        sale = Sale.objects.latest('id')
+        self.client.post(reverse('sale-void', args=[sale.pk]))
+        self.assertNotIn('Faan ona 2', self.client.get(reverse('part-list')).content.decode())

@@ -22,6 +22,16 @@ STATUS_FILTERS = {
 }
 
 
+def _sold_units(ids=None):
+    """Unidade 'faan ona' (Faan Pesa remata, la inklui anulada) ba pesa."""
+    from django.db.models import Sum
+    from kios.models import Sale, SaleItem
+    qs = SaleItem.objects.filter(sale__status=Sale.COMPLETED)
+    if ids is not None:
+        qs = qs.filter(part_id__in=ids)
+    return {r['part_id']: r['q'] for r in qs.values('part_id').annotate(q=Sum('quantity'))}
+
+
 @login_required
 @allowed_users(allowed_roles=ROLES_READ)
 def part_list(request):
@@ -45,6 +55,9 @@ def part_list(request):
         if status == 'action':
             parts.sort(key=lambda p: (replenishment.SEVERITY[p.rep.status], p.rep.abc, p.name))
     page = paginate(request, parts)
+    sold = _sold_units([p.pk for p in page.object_list])
+    for p in page.object_list:
+        p.sold = sold.get(p.pk, 0)
     context = {
         'objects': page, 'page_obj': page, 'q': q, 's': status,
         'counts': replenishment.counts(infos),
@@ -61,7 +74,7 @@ def part_list(request):
 def part_detail(request, pk):
     obj = get_object_or_404(Part.objects.select_related('category', 'supplier'), pk=pk)
     context = {
-        'obj': obj,
+        'obj': obj, 'sold': _sold_units([obj.pk]).get(obj.pk, 0),
         'rep': replenishment.analyse()[obj.pk],
         'lead': settings.REORDER_LEAD_TIME_DAYS, 'cover': settings.REORDER_COVER_DAYS,
         'window': settings.DEMAND_WINDOW_DAYS,

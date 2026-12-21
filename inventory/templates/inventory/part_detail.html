@@ -12,6 +12,7 @@
           <p class="text-muted mb-2">{{ obj.category|category_badge }} · {{ obj.supplier|default:'Fornesedór la iha' }}</p>
           <table class="table table-sm table-borderless mb-2">
             <tr><td>Stock</td><td class="text-right"><strong>{{ obj.stock }}</strong> <span class="badge {{ rep.css }}">{{ rep.label }}</span></td></tr>
+            <tr><td>Faan ona (Faan Pesa)</td><td class="text-right">{% if sold %}<span class="badge badge-success">{{ sold }} unidade</span>{% else %}—{% endif %}</td></tr>
             <tr><td>Folin sosa</td><td class="text-right">{{ obj.purchase_price|usd }}</td></tr>
             <tr><td>Folin faan</td><td class="text-right">{{ obj.selling_price|usd }}</td></tr>
             <tr><td>Lukru / unidade</td><td class="text-right">{{ obj.margin|usd }}</td></tr>
