@@ -15,7 +15,9 @@ def register_movement(part, movement_type, quantity, note=''):
         raise StockError('Kuantidade tenke boot liu 0.')
     if movement_type == StockMovement.OUT:
         if part.stock < quantity:
-            raise StockError('Stock "%s" la to\'o (iha %s, presiza %s).' % (part.name, part.stock, quantity))
+            if part.stock <= 0:
+                raise StockError('Pesa "%s" ne\'e Stock hotu.' % part.name)
+            raise StockError('Stock "%s" falta (iha %s, presiza %s).' % (part.name, part.stock, quantity))
         part.stock -= quantity
     else:
         part.stock += quantity

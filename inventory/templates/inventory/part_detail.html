@@ -18,7 +18,8 @@
             <tr><td>Valór stock</td><td class="text-right">{{ obj.stock_value|usd }}</td></tr>
           </table>
           {% if rep.needs_action %}<div class="alert alert-{% if rep.status == 'out' or rep.status == 'critical' %}danger{% else %}warning{% endif %} py-2 small"><i class="fa fa-exclamation-triangle"></i> {{ rep.help }} Sugestaun pedidu: <strong>{{ rep.suggested_qty }}</strong> unidade.</div>{% endif %}
-          {% if role == "admin" %}<a href="{% url 'part-edit' obj.pk %}" class="btn btn-sm btn-warning"><i class="fa fa-edit"></i> Edita</a>{% endif %}
+          {% if role == "admin" %}<a href="{% url 'movement-add' %}?part={{ obj.pk }}&type=in" class="btn btn-sm btn-success"><i class="fa fa-plus-circle"></i> Update Stock</a>
+          <a href="{% url 'part-edit' obj.pk %}" class="btn btn-sm btn-warning"><i class="fa fa-edit"></i> Edita</a>{% endif %}
           {% if role == "admin" %}<a href="{% url 'part-labels' %}?pk={{ obj.pk }}&n=12" target="_blank" class="btn btn-sm btn-outline-dark"><i class="fa fa-qrcode"></i> Etiketa QR ×12</a>{% endif %}
           <a href="{% url 'part-list' %}" class="btn btn-sm btn-secondary">Fila</a>
         </div>

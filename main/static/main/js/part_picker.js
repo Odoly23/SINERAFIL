@@ -1,4 +1,4 @@
-/* Spare Parts Usage: buka pesa, hatudu stock no badge HABIS; kuantidade la bele liu stock. */
+/* Spare Parts Usage: buka pesa, hatudu stock no badge STOCK HOTU; kuantidade la bele liu stock. */
 (function () {
   var box = document.getElementById('part-picker');
   if (!box) return;
@@ -11,7 +11,7 @@
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
   function badge(p) {
-    if (p.out) return '<span class="badge badge-danger">HABIS</span>';
+    if (p.out) return '<span class="badge badge-danger">STOCK HOTU</span>';
     if (p.low) return '<span class="badge badge-warning">Stock ' + p.stock + ' (mínimu)</span>';
     return '<span class="badge badge-success">Stock ' + p.stock + '</span>';
   }
@@ -29,7 +29,7 @@
           a.innerHTML = '<span>' + esc(p.name) + '<br><small class="text-muted">' + esc(p.sku) + ' · $ ' + esc(p.price) + '</small></span>' + badge(p);
           a.addEventListener('click', function (e) {
             e.preventDefault();
-            if (p.out) { warn.textContent = 'Stock "' + p.name + '" HABIS — la bele uza. Halo Stock Tama dahuluk.'; warn.style.display = 'block'; return; }
+            if (p.out) { warn.textContent = 'Stock "' + p.name + '" Stock hotu — la bele uza. Admin tenke Update Stock dahuluk.'; warn.style.display = 'block'; return; }
             choose(p);
           });
           results.appendChild(a);

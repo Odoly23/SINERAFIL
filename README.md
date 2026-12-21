@@ -84,7 +84,7 @@ part 1—N repair_part · part 1—N stock_movement. Teste `SchemaTests` verifik
 | → Register New Repair | *Repairs → Reparasaun Foun* (etapa 1, admin ka kaixa) |
 | → Damage Diagnosis | etapa 2 (admin ka kaixa): kolun `diagnosis` |
 | → Assign Technician | etapa 3 (admin ka kaixa): `repair.technician` |
-| → Pesa-Rezerva Usage → Automatic Stock Update | etapa 4 (admin ka kaixa): buka pesa → badge **HABIS** (la bele hili) / *Stock mínimu* / *Stock N*; kuantidade > stock = peringatan no butaun la ativu; `repair_part` + movimentu `out` automátiku (hasai = stock fila fali) |
+| → Pesa-Rezerva Usage → Automatic Stock Update | etapa 4 (admin ka kaixa): buka pesa → badge **STOCK HOTU** (la bele hili) / *Stock mínimu* / *Stock N*; kuantidade > stock = peringatan no butaun la ativu; `repair_part` + movimentu `out` automátiku (hasai = stock fila fali) |
 | → Repair Process | etapa 5: admin ka kaixa hahú prosesu |
 | → Confirm Completion | etapa 6 (admin ka kaixa): konfirma remata + `service_cost`; reparasaun sai *locked* |
 | → Reports → Finish | menu *Relatóriu (PDF)*: stock, movimentu stock, reparasaun/finanseiru; invoice PDF kada reparasaun |
@@ -105,7 +105,7 @@ Lista **Kliente, Ekipamentu, Reparasaun, Pesa, Movimentu, Istória Atividade, Fa
 ## 🏷️ Kategoria pesa (tuir PDF Honda Parts Price List)
 7 kategoria ho ikon husi PDF: **Engine Components, Transmission, Electrical, Frame & Suspension, Body Parts, Brake System, Maintenance Supplies**.
 - `python manage.py import_price_list [--stock N]` — impor katálogu **90 pesa** husi `data/honda_parts_price_list.csv`
-  (naran + modelu kompatíveis, **folin sosa no faan USD**, SKU `HND-ENG-001`…). Default stock 0 (uza *Stock Tama*); `--stock 10 --empty 8` = stock 10 kada pesa no **8 pesa mamuk** (stock 0, badge HABIS, distribui iha kategoria hotu); `--adjust` hodi ajusta pesa ne'ebé iha ona (liu husi movimentu stock). Idempotente.
+  (naran + modelu kompatíveis, **folin sosa no faan USD**, SKU `HND-ENG-001`…). Default stock 0 (uza *Stock Tama*); `--stock 10 --empty 8` = stock 10 kada pesa no **8 pesa mamuk** (stock 0, badge STOCK HOTU, distribui iha kategoria hotu); `--adjust` hodi ajusta pesa ne'ebé iha ona (liu husi movimentu stock). Idempotente.
 - `python manage.py sync_categories` — pasa pesa tuan (ex: husi Excel) ba 7 kategoria ne'e tuir naran; kategoria tuan ne'ebé mamuk hamoos;
   pesa ne'ebé naran la klaru husik mamuk. `import_excel` uza kategoria ne'e mós.
 - Lista pesa iha *filter* kategoria (butaun ikon + total) no badge kategoria; PDF orijinál iha `data/`.
@@ -142,7 +142,7 @@ detallu pesa: *Etiketa QR ×12*). Kole etiketa iha sasán, depois scan iha Faan 
 | Sugestaun pedidu | máximu − stock |
 | ABC | 80% / 15% / 5% husi valór konsumu |
 
-Status: **HABIS** (0) · **KRITIKU** (≤ mínimu) · **PRESIZA PEDIDU** (≤ ROP) · **NORMÁL** · **SOBRA** (> máximu).
+Status: **STOCK HOTU** (0) · **KRITIKU** (≤ mínimu) · **PRESIZA PEDIDU** (≤ ROP) · **NORMÁL** · **SOBRA** (> máximu).
 - Lista pesa: filtru status (`?s=action|out|critical|reorder|ok|over`), kolun Min/ROP/Max, status, ABC.
 - Detallu pesa: kartu "Kontrolu stock" (loron sufisiente, sugestaun pedidu).
 - **Reorder** (`/Inventory/reorder/`, admin + owner): pesa presiza pedidu fahe tuir supplier, total folin, PDF draf order.

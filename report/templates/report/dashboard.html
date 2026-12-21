@@ -39,7 +39,7 @@
     <div class="col-lg-5 mb-3"><div class="card"><div class="card-header">PESA PRESIZA AKSAUN</div>
       <ul class="list-group list-group-flush">
         {% for p in low_items %}<li class="list-group-item d-flex justify-content-between py-2"><a href="{% url 'part-detail' p.part.pk %}">{{ p.part.name|truncatechars:34 }}</a><span class="align-self-center text-nowrap"><span class="badge {{ p.css }}">{{ p.label }}</span> <strong>{{ p.stock }}</strong></span></li>
-        {% empty %}<li class="list-group-item text-muted text-center">Stock hotu seguru.</li>{% endfor %}
+        {% empty %}<li class="list-group-item text-muted text-center">Stock tomak seguru.</li>{% endfor %}
       </ul></div></div>
   </div>
 </div>

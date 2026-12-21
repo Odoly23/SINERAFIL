@@ -325,7 +325,7 @@ def reorder_report(groups, grand_total, lead, cover):
     story = _header('Draf Pedidu Sosa Pesa-Rezerva',
                     'Data: %s · Tempu hein %s loron · Kobertura %s loron' % (timezone.localdate().strftime('%d/%m/%Y'), lead, cover))
     if not groups:
-        story.append(Paragraph('Stock hotu seguru — la presiza pedidu.', S_N))
+        story.append(Paragraph('Stock tomak seguru — la presiza pedidu.', S_N))
     for g in groups:
         sup = g['supplier']
         story.append(Paragraph('%s%s' % (sup.name if sup else 'Fornesedór seidauk define',

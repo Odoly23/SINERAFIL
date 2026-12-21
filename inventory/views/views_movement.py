@@ -7,7 +7,7 @@ from config.activity import log_activity
 from config.decorators import allowed_users
 from config.utils import paginate
 from inventory.forms import StockMovementForm
-from inventory.models import StockMovement
+from inventory.models import Part, StockMovement
 from inventory import replenishment
 from inventory.utils import StockError, register_movement
 
@@ -54,6 +54,11 @@ def movement_add(request):
                     messages.warning(request, warn)
                 return redirect('movement-list')
     else:
-        form = StockMovementForm()
-    context = {'form': form, 'title': 'Rejistu Stock Tama / Sai', 'legend': 'Rejistu Stock Tama / Sai', 'link_antes': LINK}
+        initial = {}
+        part = Part.objects.filter(pk=request.GET.get('part')).first() if request.GET.get('part', '').isdigit() else None
+        if part:                                   # butaun Update Stock: pesa hili ona, tipu = Tama
+            initial = {'part': part, 'movement_type': request.GET.get('type', 'in') if request.GET.get('type') in ('in', 'out') else 'in',
+                       'note': 'Update stock'}
+        form = StockMovementForm(initial=initial)
+    context = {'form': form, 'title': 'Rejistu Stock Tama / Sai', 'legend': 'Update Stock — Rejistu Stock Tama / Sai', 'link_antes': LINK}
     return render(request, 'inventory/form.html', context)

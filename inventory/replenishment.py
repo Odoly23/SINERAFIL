@@ -5,7 +5,7 @@
  - Pontu pedidu (ROP)            = stock seguransa + konsumu loron-loron × tempu hein (REORDER_LEAD_TIME_DAYS).
  - Stock máximu (alvu)            = maximum_stock; se 0 -> ROP + konsumu loron-loron × REORDER_COVER_DAYS.
  - Kuantidade order sugere        = stock máximu − stock atuál (bainhira stock <= ROP).
- - Status: HABIS (0) · KRITIKU (<= mínimu) · PRESIZA PEDIDU (<= ROP) · NORMÁL · SOBRA (> máximu).
+ - Status: STOCK HOTU (0) · KRITIKU (<= mínimu) · PRESIZA PEDIDU (<= ROP) · NORMÁL · SOBRA (> máximu).
  - Klasifikasaun ABC              = valór konsumu (unidade × folin sosa): A = 80% leten, B = 15% tuir mai, C = resin.
 """
 import math
@@ -22,7 +22,7 @@ from inventory.models import Part, StockMovement
 OUT, CRITICAL, REORDER, OK, OVER = 'out', 'critical', 'reorder', 'ok', 'over'
 ACTION = (OUT, CRITICAL, REORDER)
 SEVERITY = {OUT: 0, CRITICAL: 1, REORDER: 2, OK: 3, OVER: 4}
-LABEL = {OUT: 'HABIS', CRITICAL: 'KRITIKU', REORDER: 'PRESIZA PEDIDU', OK: 'NORMÁL', OVER: 'SOBRA'}
+LABEL = {OUT: 'STOCK HOTU', CRITICAL: 'KRITIKU', REORDER: 'PRESIZA PEDIDU', OK: 'NORMÁL', OVER: 'SOBRA'}
 CSS = {OUT: 'badge-danger', CRITICAL: 'badge-orange', REORDER: 'badge-warning', OK: 'badge-success', OVER: 'badge-info'}
 HELP = {
     OUT: 'Stock 0 — la bele uza/faan. Order lalais.',
@@ -167,7 +167,7 @@ def invalidate():
 
 
 def alert_for(part):
-    """Mensajen avizu depois stock sai: se pesa to'o ROP/mínimu/habis, ka None."""
+    """Mensajen avizu depois stock sai: se pesa to'o ROP/mínimu/stock hotu, ka None."""
     info = analyse().get(part.pk)
     if info is None or not info.needs_action:
         return None

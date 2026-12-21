@@ -1052,3 +1052,54 @@ class SalaryRecapTests(BaseCase):
         self.assertIn('Rekapitulasaun no Saláriu', html)
         self.assertNotIn('Dadus Kliente', html)
         self.assertNotIn('/Inventory/', html.split('<div class="page">')[0])
+
+
+class UpdateStockTests(BaseCase):
+    """Butaun Update Stock (admin de'it) no mensajen 'Stock hotu' / 'falta'."""
+
+    def empty(self):
+        Part.objects.filter(pk=self.part.pk).update(stock=0)
+        from inventory import replenishment
+        replenishment.invalidate()
+
+    def test_button_only_for_admin_and_prefilled_form(self):
+        self.empty()
+        url = '%s?part=%s&type=in' % (reverse('movement-add'), self.part.pk)
+        self.login(self.admin)
+        html = self.client.get(reverse('part-list')).content.decode()
+        self.assertIn('Update Stock', html); self.assertIn(url.replace('&', '&amp;') if '&amp;' in html else url, html)
+        self.assertIn('STOCK HOTU', html)
+        form = self.client.get(url)
+        self.assertEqual(form.context['form'].initial['part'], self.part)
+        self.assertEqual(form.context['form'].initial['movement_type'], 'in')
+        for u in (self.owner, self.cashier, self.tech):
+            self.login(u)
+            self.assertNotIn('Update Stock', self.client.get(reverse('part-list')).content.decode())
+            self.assertNotIn('Update Stock', self.client.get(reverse('part-detail', args=[self.part.pk])).content.decode())
+            self.assertEqual(self.client.get(url).status_code, 403)
+
+    def test_update_stock_restores_part(self):
+        self.empty()
+        self.login(self.admin)
+        self.client.post(reverse('movement-add'), {'part': self.part.pk, 'movement_type': 'in', 'quantity': 20, 'note': 'Update stock'})
+        self.part.refresh_from_db()
+        self.assertEqual(self.part.stock, 20)
+
+    def test_messages_use_hotu_and_falta(self):
+        from inventory.utils import StockError, register_movement
+        self.empty()
+        with self.assertRaisesMessage(StockError, "Stock hotu"):
+            register_movement(self.part, StockMovement.OUT, 1)
+        Part.objects.filter(pk=self.part.pk).update(stock=2)
+        self.part.refresh_from_db()
+        with self.assertRaisesMessage(StockError, 'falta'):
+            register_movement(self.part, StockMovement.OUT, 5)
+
+    def test_pos_sale_of_empty_part_says_stock_hotu(self):
+        import json
+        self.empty()
+        self.login(self.cashier)
+        res = self.client.post(reverse('kios-checkout'), {'cart': json.dumps([{'part': self.part.pk, 'qty': 1}]),
+                                                           'discount': '0', 'paid': '50'})
+        self.assertEqual(res.status_code, 400)
+        self.assertIn('Stock hotu', res.json()['error'])

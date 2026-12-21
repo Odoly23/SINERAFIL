@@ -21,7 +21,7 @@ class Command(BaseCommand):
         parser.add_argument('--stock', type=int, default=0,
                             help='Stock inísiu ba kada pesa (default 0 = folin de\'it; uza "Stock Tama" depois)')
         parser.add_argument('--empty', type=int, default=0,
-                            help='Númeru pesa ne\'ebé husik MAMUK (stock 0, badge HABIS) — hili distribui iha lista tomak')
+                            help='Númeru pesa ne\'ebé husik MAMUK (stock 0, badge STOCK HOTU) — hili distribui iha lista tomak')
         parser.add_argument('--minimum', type=int, default=2, help='Stock mínimu (default 2)')
         parser.add_argument('--adjust', action='store_true',
                             help='Pesa HND-* ne\'ebé iha ona: ajusta stock ba alvu (--stock/mamuk) liu husi movimentu stock')

@@ -154,7 +154,7 @@ def repair_complete(request, pk):
 @allowed_users(allowed_roles=ROLES_WORK)
 @require_GET
 def part_search(request):
-    """Buka pesa (naran/SKU) ba Pesa-Rezerva Usage; hatudu stock no badge HABIS bainhira stock = 0."""
+    """Buka pesa (naran/SKU) ba Pesa-Rezerva Usage; hatudu stock no badge STOCK HOTU bainhira stock = 0."""
     q = request.GET.get('q', '').strip()
     qs = Part.objects.all()
     if q:

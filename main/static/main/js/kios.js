@@ -35,10 +35,10 @@
   function save() { try { sessionStorage.setItem('kios_cart', JSON.stringify(cart)); } catch (e) {} }
 
   function add(p) {
-    if (p.stock <= 0) { beep(false); return toast('Stock "' + p.name + '" mamuk.'); }
+    if (p.stock <= 0) { beep(false); return toast('Pesa "' + p.name + '" ne\'e Stock hotu.'); }
     var item = cart.filter(function (c) { return c.id === p.id; })[0];
     if (item) {
-      if (item.qty + 1 > p.stock) { beep(false); return toast('Stock "' + p.name + '" la to\'o (iha ' + p.stock + ').'); }
+      if (item.qty + 1 > p.stock) { beep(false); return toast('Stock "' + p.name + '" falta (iha ' + p.stock + ').'); }
       item.qty += 1; item.stock = p.stock;
     } else {
       cart.push({ id: p.id, code: p.code, name: p.name, price: cents(p.price), stock: p.stock, qty: 1 });
@@ -89,7 +89,7 @@
     var b = e.target.closest('[data-act]'); if (!b) return;
     var i = +b.dataset.i, c = cart[i], act = b.dataset.act;
     if (act === 'del') cart.splice(i, 1);
-    else if (act === 'inc') { if (c.qty + 1 > c.stock) { beep(false); toast('Stock la to\'o (iha ' + c.stock + ').'); } else c.qty++; }
+    else if (act === 'inc') { if (c.qty + 1 > c.stock) { beep(false); toast('Stock falta (iha ' + c.stock + ').'); } else c.qty++; }
     else if (act === 'dec') { c.qty--; if (c.qty <= 0) cart.splice(i, 1); }
     render(); scan.focus();
   });
@@ -97,7 +97,7 @@
     if (e.target.dataset.act !== 'qty') return;
     var c = cart[+e.target.dataset.i], q = parseInt(e.target.value, 10);
     if (isNaN(q) || q <= 0) q = 1;
-    if (q > c.stock) { q = c.stock; beep(false); toast('Stock la to\'o (iha ' + c.stock + ').'); }
+    if (q > c.stock) { q = c.stock; beep(false); toast('Stock falta (iha ' + c.stock + ').'); }
     c.qty = q; render(); scan.focus();
   });
 
@@ -127,7 +127,7 @@
           d.results.forEach(function (p) {
             var a = document.createElement('a');
             a.href = '#'; a.className = 'list-group-item list-group-item-action py-2 d-flex justify-content-between';
-            a.innerHTML = '<span>' + esc(p.name) + '<br><small class="text-muted">' + esc(p.code) + ' · stock ' + p.stock + '</small></span><strong class="text-nowrap">' + fmt(cents(p.price)) + '</strong>';
+            a.innerHTML = '<span>' + esc(p.name) + '<br><small class="text-muted">' + esc(p.code) + ' · stock ' + p.stock + '</small></span>' + (p.stock <= 0 ? '<span class="badge badge-danger align-self-center">STOCK HOTU</span>' : '<strong class="text-nowrap">' + fmt(cents(p.price)) + '</strong>');
             a.addEventListener('click', function (ev) { ev.preventDefault(); add(p); results.innerHTML = ''; cari.value = ''; scan.focus(); });
             results.appendChild(a);
           });

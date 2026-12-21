@@ -6,7 +6,7 @@
     <div class="card-header"><i class="fa fa-shopping-basket"> {{ legend|upper }}</i></div>
     <div class="card-body">
       <div class="row text-center mb-3">
-        <div class="col-6 col-md-3 mb-2"><div class="h4 mb-0 text-danger">{{ counts.out }}</div><small>Habis</small></div>
+        <div class="col-6 col-md-3 mb-2"><div class="h4 mb-0 text-danger">{{ counts.out }}</div><small>Stock hotu</small></div>
         <div class="col-6 col-md-3 mb-2"><div class="h4 mb-0" style="color:#e8590c">{{ counts.critical }}</div><small>Kritiku (≤ mínimu)</small></div>
         <div class="col-6 col-md-3 mb-2"><div class="h4 mb-0 text-warning">{{ counts.reorder }}</div><small>To'o pontu pedidu</small></div>
         <div class="col-6 col-md-3 mb-2"><div class="h4 mb-0 text-maroon">{{ grand_total|usd }}</div><small>Total estimasaun pedidu</small></div>
@@ -25,21 +25,21 @@
     </div>
     <div class="table-responsive">
       <table class="table table-sm table-hover mb-0">
-        <thead><tr><th>SKU</th><th>Naran Pesa</th><th>ABC</th><th>Status</th><th class="text-right">Stock</th><th class="text-right d-none d-md-table-cell">ROP</th><th class="text-right d-none d-md-table-cell">Max</th><th class="text-right">Pedidu</th><th class="text-right d-none d-sm-table-cell">Total</th></tr></thead>
+        <thead><tr><th>SKU</th><th>Naran Pesa</th><th>ABC</th><th>Status</th><th class="text-right">Stock</th><th class="text-right d-none d-md-table-cell">ROP</th><th class="text-right d-none d-md-table-cell">Max</th><th class="text-right">Pedidu</th><th class="text-right d-none d-sm-table-cell">Total</th>{% if role == "admin" %}<th></th>{% endif %}</tr></thead>
         <tbody>
         {% for i in g.rows %}
           <tr><td class="text-nowrap">{{ i.part.sku }}</td><td><a href="{% url 'part-detail' i.part.pk %}">{{ i.part.name }}</a></td>
           <td><span class="badge badge-secondary">{{ i.abc }}</span></td>
           <td><span class="badge {{ i.css }}">{{ i.label }}</span></td>
           <td class="text-right">{{ i.stock }}</td><td class="text-right d-none d-md-table-cell">{{ i.rop }}</td><td class="text-right d-none d-md-table-cell">{{ i.maximum }}</td>
-          <td class="text-right"><strong>{{ i.suggested_qty }}</strong></td><td class="text-right d-none d-sm-table-cell">{{ i.order_cost|usd }}</td></tr>
+          <td class="text-right"><strong>{{ i.suggested_qty }}</strong></td><td class="text-right d-none d-sm-table-cell">{{ i.order_cost|usd }}</td>{% if role == "admin" %}<td class="text-right"><a class="btn btn-sm btn-success" href="{% url 'movement-add' %}?part={{ i.part.pk }}&type=in" title="Update Stock"><i class="fa fa-plus-circle"></i></a></td>{% endif %}</tr>
         {% endfor %}
         </tbody>
       </table>
     </div>
   </div>
   {% empty %}
-  <div class="alert alert-success"><i class="fa fa-check-circle"></i> Stock hotu seguru. La iha pesa ne'ebé presiza pedidu.</div>
+  <div class="alert alert-success"><i class="fa fa-check-circle"></i> Stock tomak seguru. La iha pesa ne'ebé presiza pedidu.</div>
   {% endfor %}
 </div>
 {% endblock %}

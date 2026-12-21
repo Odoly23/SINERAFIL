@@ -59,7 +59,7 @@ def create_sale(user, cart_json, discount, paid, customer=None, note=''):
         raise SaleError('Diskaun labele boot liu total sasán.')
     total = subtotal - discount
     if paid < total:
-        raise SaleError('Osan selu la to\'o (kuran $ %s).' % (total - paid))
+        raise SaleError('Osan selu falta ($ %s).' % (total - paid))
 
     sale = Sale.objects.create(cashier=user, customer=customer, discount=discount, paid=paid, note=(note or '')[:200])
     try:
