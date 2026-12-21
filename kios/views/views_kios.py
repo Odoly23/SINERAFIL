@@ -39,7 +39,6 @@ def _own(request, qs):
 @allowed_users(allowed_roles=ROLES)
 def kios(request):
     context = {
-        'customer_list': Customer.objects.all(),
         'title': settings.SALES_NAME,
         'legend': '%s — faan sasán ba kliente' % settings.SALES_NAME,
         'link_antes': LINK,
@@ -74,7 +73,10 @@ def kios_search(request):
 @allowed_users(allowed_roles=ROLES)
 @require_POST
 def kios_checkout(request):
-    customer = Customer.objects.filter(pk=request.POST['customer']).first() if request.POST.get('customer') else None
+    name = ' '.join((request.POST.get('customer_name') or '').split())
+    customer = None
+    if name:                       # kliente hakerek de'it: uza ida ne'ebé iha ona (naran hanesan) ka kria foun
+        customer = Customer.objects.filter(name__iexact=name).order_by('-id').first() or Customer.objects.create(name=name)
     try:
         sale = create_sale(request.user, request.POST.get('cart'), request.POST.get('discount'),
                            request.POST.get('paid'), customer=customer, note=request.POST.get('note', ''))

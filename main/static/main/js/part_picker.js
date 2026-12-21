@@ -53,7 +53,7 @@
     if (!selected) { btn.disabled = true; return; }
     if (q <= 0) { btn.disabled = true; return; }
     if (q > selected.stock) {
-      warn.textContent = 'Stock kurang! Iha ' + selected.stock + ' de\'it, presiza ' + q + '.';
+      warn.textContent = 'Stock falta! Iha ' + selected.stock + ' de\'it, presiza ' + q + '.';
       warn.style.display = 'block'; btn.disabled = true; return;
     }
     btn.disabled = false;

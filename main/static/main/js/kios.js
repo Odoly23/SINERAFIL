@@ -161,7 +161,7 @@
     fd.append('cart', JSON.stringify(cart.map(function (c) { return { part: c.id, qty: c.qty }; })));
     fd.append('discount', (t.disc / 100).toFixed(2));
     fd.append('paid', (t.pay / 100).toFixed(2));
-    fd.append('customer', $('customer').value);
+    fd.append('customer_name', $('customer').value);
     fd.append('note', $('note').value);
     fetch(urls.checkout, { method: 'POST', body: fd, credentials: 'same-origin' })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })

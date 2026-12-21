@@ -68,10 +68,7 @@
           <div class="form-row mt-3">
             <div class="form-group col-12 mb-2">
               <label class="small mb-0" for="customer">Kliente (opsionál)</label>
-              <select id="customer" class="form-control form-control-sm">
-                <option value="">— Kliente jerál —</option>
-                {% for k in customer_list %}<option value="{{ k.pk }}">{{ k.name }}</option>{% endfor %}
-              </select>
+              <input type="text" id="customer" class="form-control form-control-sm" maxlength="120" autocomplete="off" placeholder="Hakerek naran kliente (mamuk = Kliente Jerál)">
             </div>
             <div class="form-group col-12 mb-2">
               <input type="text" id="note" class="form-control form-control-sm" maxlength="200" placeholder="Observasaun (opsionál)">

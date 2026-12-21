@@ -954,3 +954,30 @@ class RepairPlateLaterTests(BaseCase):
         for n in range(5):
             self.assertEqual(self.client.post(reverse('repair-add'), {'customer_name': 'Kliente %d' % n}).status_code, 302)
         self.assertEqual(Repair.objects.filter(equipment__plate='').count(), 5)
+
+
+class SaleCustomerTypedTests(BaseCase):
+    def pay(self, **extra):
+        import json
+        cart = json.dumps([{'part': self.part.pk, 'qty': 1}])
+        return self.client.post(reverse('kios-checkout'), {'cart': cart, 'discount': '0', 'paid': '50', **extra})
+
+    def test_typed_customer_is_created_then_reused(self):
+        self.login(self.cashier)
+        self.assertEqual(self.pay(customer_name='  Rosa   Dias ').status_code, 200)
+        self.assertEqual(self.pay(customer_name='rosa dias').status_code, 200)
+        self.assertEqual(Customer.objects.filter(name__iexact='Rosa Dias').count(), 1)
+        from kios.models import Sale
+        self.assertEqual(Sale.objects.filter(customer__name='Rosa Dias').count(), 2)
+
+    def test_blank_customer_is_general(self):
+        self.login(self.cashier)
+        n = Customer.objects.count()
+        self.assertEqual(self.pay(customer_name='').status_code, 200)
+        self.assertEqual(Customer.objects.count(), n)
+
+    def test_pos_page_has_no_customer_dropdown(self):
+        self.login(self.cashier)
+        html = self.client.get(reverse('kios')).content.decode()
+        self.assertIn('id="customer"', html)
+        self.assertNotIn('<select id="customer"', html)
