@@ -27,7 +27,7 @@ def customer_json(c, q=''):
 @allowed_users(allowed_roles=['admin', 'cashier'])
 @require_GET
 def customer_search(request):
-    """Buka kliente tuir naran / telefone / plaka / nu. xasi (ba kliente rihun-rihun: de'it 10 rezultadu)."""
+    """Buka kliente tuir naran / telefone / matrikula / nu. xasi (ba kliente rihun-rihun: de'it 10 rezultadu)."""
     q = request.GET.get('q', '').strip()
     qs = Customer.objects.all()
     if q:
@@ -37,6 +37,6 @@ def customer_search(request):
     else:
         qs = qs.order_by('-id')            # la hakerek: hatudu kliente foun liu
     results = [customer_json(c, q) for c in qs.prefetch_related('equipments')[:10]]
-    results.sort(key=lambda r: r['match_equipment'] is None)     # rezultadu ho plaka hanesan mai uluk
+    results.sort(key=lambda r: r['match_equipment'] is None)     # rezultadu ho matrikula hanesan mai uluk
     return JsonResponse({'results': results})
 

@@ -5,7 +5,7 @@ from customers.models import Customer
 
 
 class CustomerPickerWidget(forms.Widget):
-    """Pilih kliente ho buka (naran/telefone/plaka) — la uza dropdown ho kliente rihun-rihun.
+    """Pilih kliente ho buka (naran/telefone/matrikula) — la uza dropdown ho kliente rihun-rihun.
     Mós iha opsaun 'kliente foun' (naran no telefone opsionál)."""
     template_name = 'customers/widgets/customer_picker.html'
 

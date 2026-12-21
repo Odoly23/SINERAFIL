@@ -65,7 +65,7 @@ class EquipmentForm(forms.ModelForm):
         plate = data.get('plate')
         other = plate_owner(plate)
         if plate and other and other.pk != self.instance.pk:
-            self.add_error('plate', 'Plaka %s iha ona: %s (%s).' % (plate, other.name, other.customer.name))
+            self.add_error('plate', 'Matrikula %s iha ona: %s (%s).' % (plate, other.name, other.customer.name))
         self._is_new, self._customer = is_new, customer
         return data
 

@@ -184,7 +184,7 @@ def repair_invoice(r):
     info = [
         ['Data', timezone.localtime(r.created_at).strftime('%d/%m/%Y'), 'Status', r.get_status_display()],
         ['Kliente', r.customer.name, 'Telefone', r.customer.phone or '—'],
-        ['Ekipamentu', r.equipment.name, 'Plaka', r.equipment.plate or '—'],
+        ['Ekipamentu', r.equipment.name, 'Matrikula', r.equipment.plate or '—'],
         ['Mekániku', r.technician.display_name if r.technician else '—', 'Nu. Xasi', r.equipment.serial_number or '—'],
     ]
     t = Table(info, colWidths=[2 * cm, 4.5 * cm, 2 * cm, 3.5 * cm])

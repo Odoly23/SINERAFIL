@@ -13,12 +13,12 @@ from users.models import User
 
 
 class RepairForm(forms.ModelForm):
-    """Etapa 1: Register New Repair — simples: hakerek naran kliente (la iha pilihan) no plaka (opsionál).
+    """Etapa 1: Register New Repair — simples: hakerek naran kliente (la iha pilihan) no matrikula (opsionál).
     Kliente/motór ne'ebé iha ona uza fali automátiku; ne'ebé la iha kria foun."""
     customer_name = forms.CharField(label='Naran kliente', max_length=120,
                                     widget=forms.TextInput(attrs={'placeholder': 'Hakerek naran kliente', 'autofocus': True,
                                                                   'autocomplete': 'off'}))
-    plate = forms.CharField(label='Plaka motór (opsionál)', required=False, max_length=20,
+    plate = forms.CharField(label='Matrikula motór (opsionál)', required=False, max_length=20,
                             widget=forms.TextInput(attrs={'placeholder': 'ex: DIL-1234', 'autocomplete': 'off'}))
     motor_name = forms.CharField(label='Motór (opsionál)', required=False, max_length=120,
                                  widget=forms.TextInput(attrs={'list': 'equip-names', 'placeholder': 'ex: Honda Beat',
@@ -56,13 +56,13 @@ class RepairForm(forms.ModelForm):
         return (self.cleaned_data.get('plate') or '').strip().upper()
 
     def _fill_in_place(self, d):
-        """Edita: kliente hanesan, plaka seidauk iha (ka seidauk uza husi motór seluk) -> kompleta motór ne'e rasik."""
+        """Edita: kliente hanesan, matrikula seidauk iha (ka seidauk uza husi motór seluk) -> kompleta motór ne'e rasik."""
         eq, cust = self.instance.equipment, self.instance.customer
         if cust.name.lower() != d['customer_name'].lower():
             return False
         plate = d['plate']
         if plate and Equipment.objects.filter(plate__iexact=plate).exclude(pk=eq.pk).exists():
-            return False                      # plaka na'in seluk -> uza resolve (na'in plaka)
+            return False                      # matrikula na'in seluk -> uza resolve (na'in matrikula)
         eq.plate = plate
         if d['motor_name']:
             eq.name = d['motor_name']

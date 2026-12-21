@@ -16,12 +16,12 @@ class Customer(models.Model):
 
 
 class Equipment(models.Model):
-    """Tabel EQUIPMENT (ERD): id, customer_id, name, serial_number. Kolun tambahan: plate (plaka)."""
+    """Tabel EQUIPMENT (ERD): id, customer_id, name, serial_number. Kolun tambahan: plate (matrikula)."""
     customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name='equipments',
                                  verbose_name='Kliente')
     name = models.CharField(max_length=120, verbose_name='Naran Ekipamentu (Motór)')
     serial_number = models.CharField(max_length=60, blank=True, verbose_name='Nu. Xasi / Makina')
-    plate = models.CharField(max_length=20, blank=True, db_index=True, verbose_name='Plaka (opsionál)')    # tambahan
+    plate = models.CharField(max_length=20, blank=True, db_index=True, verbose_name='Matrikula (opsionál)')    # tambahan
 
     class Meta:
         db_table = 'equipment'
@@ -29,4 +29,4 @@ class Equipment(models.Model):
         verbose_name_plural = 'Equipment'
 
     def __str__(self):
-        return '%s — %s' % (self.name, self.plate or 'la iha plaka')
+        return '%s — %s' % (self.name, self.plate or 'la iha matrikula')

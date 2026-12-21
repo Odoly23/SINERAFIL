@@ -56,7 +56,7 @@ Tabel no kolun tuir ERD (10 tabel). Kolun **tambahan** (la iha iha ERD, presiza 
 | `user` | id, username, password, role | ★ full_name, ★ is_active |
 | `activity_log` | id, user_id (FK), action, created_at | — |
 | `customer` | id, name, phone | — |
-| `equipment` | id, customer_id (FK), name, serial_number | ★ plate (plaka, opsionál) |
+| `equipment` | id, customer_id (FK), name, serial_number | ★ plate (matrikula, opsionál) |
 | `category` | id, name | — |
 | `supplier` | id, name, phone | — |
 | `part` | id, sku, name, category_id (FK), supplier_id (FK), stock, minimum_stock, purchase_price | ★ selling_price (folin faan, default ba `unit_price`), ★ maximum_stock (alvu máximu; 0 = automátiku) |
@@ -94,10 +94,10 @@ Ordem etapa sei loloos iha server (ex: labele uza pesa molok hili mekániku).
 
 ## 📝 Rejistu reparasaun simples (la iha pilihan)
 Formuláriu *Register New Repair* de'it iha **kampu tolu**: **Naran kliente** (hakerek de'it — la iha dropdown),
-**Plaka motór (opsionál)** no **Motór (opsionál, ex: Honda Beat)**.
-- Plaka iha ona → sistema uza motór no kliente ne'ebé iha ona (na'in plaka) no hatudu mensajen.
+**Matrikula motór (opsionál)** no **Motór (opsionál, ex: Honda Beat)**.
+- Matrikula iha ona → sistema uza motór no kliente ne'ebé iha ona (na'in matrikula) no hatudu mensajen.
 - Naran kliente hanesan (maiúskula la sensitivu) → uza kliente ne'ebé iha ona; la hanesan → kria kliente foun.
-- Motór la iha plaka → uza motór hanesan (naran) husi kliente ne'e; se la iha, kria foun (naran *Motór* se la hakerek).
+- Motór la iha matrikula → uza motór hanesan (naran) husi kliente ne'e; se la iha, kria foun (naran *Motór* se la hakerek).
 - Kliente + motór + reparasaun rai hamutuk (transasaun ida). Telefone/dadus seluk bele troka iha menu *Dadus Kliente*.
 Lista **Kliente, Ekipamentu, Reparasaun, Pesa, Movimentu, Istória Atividade, Faan** uza **paginasaun no buka iha server**
 (25 kada pájina; teste ho kliente 4.000+).
@@ -154,7 +154,7 @@ Status: **HABIS** (0) · **KRITIKU** (≤ mínimu) · **PRESIZA PEDIDU** (≤ RO
 
 ## 🧪 Teste
 `python manage.py test` — kobre skema ERD, alur 6 etapa, stock automátiku, papél (admin/technician/owner), login,
-activity log, faan pesa (scan, osan fila, anula, papél kaixa), rejistu lalais (plaka opsionál, kliente foun, duplikadu) ho dadus rihun-rihun, no PDF/etiketa.
+activity log, faan pesa (scan, osan fila, anula, papél kaixa), rejistu lalais (matrikula opsionál, kliente foun, duplikadu) ho dadus rihun-rihun, no PDF/etiketa.
 
 ## 📝 Nota
 - Folin sosa husi Excel (Rupiah) konverte ba USD ho kursu `KURS_RUPIAH_PER_USD` (default 16000;

@@ -1,4 +1,4 @@
-/* Pilih kliente ho buka (naran/telefone/plaka) + kliente foun lalais. Dispatch 'customer:change'. */
+/* Pilih kliente ho buka (naran/telefone/matrikula) + kliente foun lalais. Dispatch 'customer:change'. */
 (function () {
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
 

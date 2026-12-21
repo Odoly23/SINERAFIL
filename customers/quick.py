@@ -27,10 +27,10 @@ def plate_owner(plate):
 
 
 def resolve_customer_equipment(name, plate='', motor_name=''):
-    """Rejistu reparasaun simples: naran kliente (hakerek de'it) + plaka (opsionál).
-    - Plaka iha ona -> uza motór no kliente ne'ebé iha ona (na'in plaka).
+    """Rejistu reparasaun simples: naran kliente (hakerek de'it) + matrikula (opsionál).
+    - Matrikula iha ona -> uza motór no kliente ne'ebé iha ona (na'in matrikula).
     - Naran kliente hanesan (la sensitivu maiúskula) -> uza kliente ne'ebé iha ona; la hanesan -> kria foun.
-    - Motór: tuir plaka; se la iha plaka, uza motór hanesan (naran) husi kliente ne'e; se la iha -> kria foun.
+    - Motór: tuir matrikula; se la iha matrikula, uza motór hanesan (naran) husi kliente ne'e; se la iha -> kria foun.
     Return (customer, equipment, existing_by_plate)."""
     name = ' '.join((name or '').split())
     plate = (plate or '').strip().upper()
@@ -45,7 +45,7 @@ def resolve_customer_equipment(name, plate='', motor_name=''):
         equipment = None
     else:
         equipment = customer.equipments.filter(name__iexact=motor_name, plate__iexact=plate).first()
-        if equipment is None and plate:       # motór hanesan seidauk iha plaka -> kompleta plaka (la kria duplikadu)
+        if equipment is None and plate:       # motór hanesan seidauk iha matrikula -> kompleta matrikula (la kria duplikadu)
             equipment = customer.equipments.filter(name__iexact=motor_name, plate='').first()
             if equipment:
                 equipment.plate = plate

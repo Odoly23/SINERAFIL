@@ -398,7 +398,7 @@ class KiosTests(BaseCase):
 
 
 class QuickRegisterTests(BaseCase):
-    """Rejistu reparasaun simples: hakerek naran kliente (la iha pilihan) + plaka opsionál."""
+    """Rejistu reparasaun simples: hakerek naran kliente (la iha pilihan) + matrikula opsionál."""
 
     def reg(self, user=None, **data):
         self.login(user or self.cashier)
@@ -427,12 +427,12 @@ class QuickRegisterTests(BaseCase):
         self.reg(customer_name='Abel', plate='dil 77', motor_name='Vario')
         eq = Equipment.objects.get(name='Vario')
         self.assertEqual(eq.plate, 'DIL 77')
-        self.reg(customer_name='Abel', plate='DIL 77')                           # plaka hanesan -> motór hanesan
+        self.reg(customer_name='Abel', plate='DIL 77')                           # matrikula hanesan -> motór hanesan
         self.assertEqual(Equipment.objects.filter(plate='DIL 77').count(), 1)
         self.assertEqual(Repair.objects.filter(equipment=eq).count(), 2)
 
     def test_existing_plate_wins_over_typed_name(self):
-        r = self.reg(customer_name='Ema Baru', plate='dil-1')                    # plaka DIL-1 = motór Joao
+        r = self.reg(customer_name='Ema Baru', plate='dil-1')                    # matrikula DIL-1 = motór Joao
         self.assertEqual(r.status_code, 302)
         rep = Repair.objects.get()
         self.assertEqual((rep.customer, rep.equipment), (self.customer, self.equipment))
@@ -576,7 +576,7 @@ class CustomerSearchTests(BaseCase):
         by_plate = res('dil-777')
         self.assertEqual(by_plate[0]['name'], 'Maria da Costa')
         self.assertEqual(by_plate[0]['match_equipment'], Equipment.objects.get(plate='DIL-777').pk)
-        self.assertIn('Supra — la iha plaka', [e['label'] for e in by_plate[0]['equipments']])
+        self.assertIn('Supra — la iha matrikula', [e['label'] for e in by_plate[0]['equipments']])
         self.assertEqual(res('zzz-nada'), [])
         self.assertEqual(len(res('')), 2)           # mamuk = kliente foun liu
 
@@ -608,7 +608,7 @@ class ScaleTests(BaseCase):
         r = self.client.get(reverse('customer-list'))
         self.assertEqual((len(r.context['objects']), r.context['page_obj'].paginator.count), (25, 4001))
         self.assertEqual(len(self.client.get(reverse('customer-list') + '?page=3').context['objects']), 25)
-        r = self.client.get(reverse('customer-list'), {'q': 'DIL-03999'})              # buka tuir plaka
+        r = self.client.get(reverse('customer-list'), {'q': 'DIL-03999'})              # buka tuir matrikula
         self.assertEqual([c.name for c in r.context['objects']], ['Kliente 03999'])
         r = self.client.get(reverse('equipment-list'), {'q': 'MH00001234'})
         self.assertEqual(r.context['page_obj'].paginator.count, 1)
@@ -926,7 +926,7 @@ class ReplenishmentTests(BaseCase):
 
 
 class RepairPlateLaterTests(BaseCase):
-    """Naran kliente hakerek de'it; plaka opsionál no bele kompleta tuir mai (la duplika motór)."""
+    """Naran kliente hakerek de'it; matrikula opsionál no bele kompleta tuir mai (la duplika motór)."""
 
     def test_register_without_plate_then_add_plate_later(self):
         self.login(self.cashier)

@@ -76,7 +76,7 @@ def repair_add(request):
             obj = form.save()
             log_activity(request.user, 'Rejistu reparasaun %s' % obj.repair_number)
             if form.existing_by_plate and obj.customer.name.lower() != form.cleaned_data['customer_name'].lower():
-                messages.info(request, 'Plaka %s rejistu ona ba %s — dadus ne\'e mak uza.' % (obj.equipment.plate, obj.customer.name))
+                messages.info(request, 'Matrikula %s rejistu ona ba %s — dadus ne\'e mak uza.' % (obj.equipment.plate, obj.customer.name))
             messages.success(request, "Reparasaun %s rejistu ona. Etapa tuir mai: Diagnóstiku estragu." % obj.repair_number)
             return redirect('repair-detail', pk=obj.pk)
     else:
