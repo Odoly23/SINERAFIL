@@ -128,7 +128,7 @@ Faan tama iha relatóriu finanseiru no dashboard (rendimentu + lukru).
 detallu pesa: *Etiketa QR ×12*). Kole etiketa iha sasán, depois scan iha Faan Pesa.
 
 ## 👷 Rekapitulasaun no Saláriu Mekániku (modulu tambahan)
-- Mekániku ne'ebé login haree de'it **Rekapitulasaun no Saláriu** (`/Repairs/recap/`): reparasaun remata kada fulan, total *folin servisu* no saláriu ne'ebé na'in ofisina fó. Menu mekániku: Painél, Rekapitulasaun, Reparasaun Hau-nian.
+- Mekániku ne'ebé login haree de'it **Rekap** (`/Repairs/recap/`): reparasaun remata kada fulan, total *folin servisu* no saláriu ne'ebé na'in ofisina fó. Menu mekániku: Painél, Rekapitulasaun, Reparasaun Hau-nian.
 - **Na'in ofisina (owner)** mak fó saláriu (`/Repairs/salary/`, tabela ★ `salary`); admin haree de'it.
 
 ## 📦 Kontrolu Stock (mínimu / ROP / máximu) — standar inventáriu ofisina

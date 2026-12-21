@@ -173,3 +173,8 @@ body.auth { min-height: 100vh; background: radial-gradient(circle at 20% 20%, #b
 .btn-outline-orange { color:#e8590c; border-color:#e8590c; }
 .btn-outline-orange:hover { background:#e8590c; color:#fff; }
 .status-chips .btn { margin-bottom:3px; }
+
+@media (max-width: 576px) {
+  .chip-scroll { display: flex; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+  .chip-scroll .btn { flex: 0 0 auto; margin-right: 4px; white-space: nowrap; }
+}

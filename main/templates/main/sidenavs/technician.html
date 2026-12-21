@@ -1,6 +1,6 @@
 <h5 class="sidenav-heading">Menu Prinsipál</h5>
 <ul class="side-menu list-unstyled">
   <li><a href="{% url 'dashboard' %}" class="{% if request.path == '/Reports/dashboard/' %}active{% endif %}"><i class="fa fa-tachometer-alt"></i><span class="menu-text"> Painél</span></a></li>
-  <li><a href="{% url 'repair-recap' %}" class="{% if '/Repairs/recap' in request.path %}active{% endif %}"><i class="fa fa-clipboard-list"></i><span class="menu-text"> Rekapitulasaun no Saláriu</span></a></li>
+  <li><a href="{% url 'repair-recap' %}" class="{% if '/Repairs/recap' in request.path %}active{% endif %}"><i class="fa fa-clipboard-list"></i><span class="menu-text"> Rekap</span></a></li>
   <li><a href="{% url 'repair-list' %}" class="{% if '/Repairs/' in request.path and '/Repairs/recap' not in request.path %}active{% endif %}"><i class="fa fa-wrench"></i><span class="menu-text"> Reparasaun Hau-nian</span></a></li>
 </ul>

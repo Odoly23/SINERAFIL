@@ -1049,7 +1049,7 @@ class SalaryRecapTests(BaseCase):
     def test_technician_menu_is_trimmed(self):
         self.login(self.tech)
         html = self.client.get(reverse('dashboard')).content.decode()
-        self.assertIn('Rekapitulasaun no Saláriu', html)
+        self.assertIn('Rekap', html)
         self.assertNotIn('Dadus Kliente', html)
         self.assertNotIn('/Inventory/', html.split('<div class="page">')[0])
 
