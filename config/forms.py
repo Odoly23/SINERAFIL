@@ -10,10 +10,10 @@ ALERT = HTML("""
 BUTTONS = HTML("""
     <div class="mt-4">
         <button class="btn btn-sm btn-success" type="submit">
-            <i class="fa fa-save"></i> Save
+            <i class="fa fa-save"></i> Rai
         </button>
         <button class="btn btn-sm btn-secondary" type="button" onclick="history.back()">
-            <i class="fa fa-times"></i> Cancel
+            <i class="fa fa-times"></i> Kansela
         </button>
     </div>
 """)
