@@ -923,3 +923,34 @@ class ReplenishmentTests(BaseCase):
         self.login(self.admin)
         res = self.client.get(reverse('part-labels'), {'low': 1})
         self.assertEqual(res.status_code, 200)
+
+
+class RepairPlateLaterTests(BaseCase):
+    """Naran kliente hakerek de'it; plaka opsionál no bele kompleta tuir mai (la duplika motór)."""
+
+    def test_register_without_plate_then_add_plate_later(self):
+        self.login(self.cashier)
+        res = self.client.post(reverse('repair-add'), {'customer_name': 'Maria Lopes', 'plate': '', 'motor_name': 'Vario'})
+        self.assertEqual(res.status_code, 302)
+        rep = Repair.objects.latest('id')
+        self.assertEqual(rep.equipment.plate, '')
+        n_eq = Equipment.objects.count()
+        self.client.post(reverse('repair-edit', args=[rep.pk]),
+                         {'customer_name': 'maria lopes', 'plate': 'dil-77', 'motor_name': 'Vario'})
+        rep.refresh_from_db()
+        self.assertEqual(rep.equipment.plate, 'DIL-77')
+        self.assertEqual(Equipment.objects.count(), n_eq)           # la kria motór foun
+        self.assertEqual(Customer.objects.filter(name__iexact='Maria Lopes').count(), 1)
+
+    def test_new_registration_completes_existing_motor_without_plate(self):
+        self.login(self.cashier)
+        self.client.post(reverse('repair-add'), {'customer_name': 'Ana', 'motor_name': 'Beat'})
+        self.client.post(reverse('repair-add'), {'customer_name': 'Ana', 'plate': 'DIL-9', 'motor_name': 'Beat'})
+        eqs = Equipment.objects.filter(customer__name='Ana')
+        self.assertEqual((eqs.count(), eqs.first().plate), (1, 'DIL-9'))
+
+    def test_many_customers_without_plate_are_fine(self):
+        self.login(self.cashier)
+        for n in range(5):
+            self.assertEqual(self.client.post(reverse('repair-add'), {'customer_name': 'Kliente %d' % n}).status_code, 302)
+        self.assertEqual(Repair.objects.filter(equipment__plate='').count(), 5)

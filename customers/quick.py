@@ -45,6 +45,11 @@ def resolve_customer_equipment(name, plate='', motor_name=''):
         equipment = None
     else:
         equipment = customer.equipments.filter(name__iexact=motor_name, plate__iexact=plate).first()
+        if equipment is None and plate:       # motór hanesan seidauk iha plaka -> kompleta plaka (la kria duplikadu)
+            equipment = customer.equipments.filter(name__iexact=motor_name, plate='').first()
+            if equipment:
+                equipment.plate = plate
+                equipment.save(update_fields=['plate'])
     if equipment is None:
         equipment = Equipment.objects.create(customer=customer, name=motor_name, plate=plate)
     return customer, equipment, False

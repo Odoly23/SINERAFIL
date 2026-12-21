@@ -55,10 +55,27 @@ class RepairForm(forms.ModelForm):
     def clean_plate(self):
         return (self.cleaned_data.get('plate') or '').strip().upper()
 
+    def _fill_in_place(self, d):
+        """Edita: kliente hanesan, plaka seidauk iha (ka seidauk uza husi motór seluk) -> kompleta motór ne'e rasik."""
+        eq, cust = self.instance.equipment, self.instance.customer
+        if cust.name.lower() != d['customer_name'].lower():
+            return False
+        plate = d['plate']
+        if plate and Equipment.objects.filter(plate__iexact=plate).exclude(pk=eq.pk).exists():
+            return False                      # plaka na'in seluk -> uza resolve (na'in plaka)
+        eq.plate = plate
+        if d['motor_name']:
+            eq.name = d['motor_name']
+        eq.save(update_fields=['plate', 'name'])
+        return True
+
     def save(self, commit=True):
         d = self.cleaned_data
         with transaction.atomic():
-            customer, equipment, by_plate = resolve_customer_equipment(d['customer_name'], d['plate'], d['motor_name'])
+            if self.instance.pk and self._fill_in_place(d):
+                customer, equipment, by_plate = self.instance.customer, self.instance.equipment, False
+            else:
+                customer, equipment, by_plate = resolve_customer_equipment(d['customer_name'], d['plate'], d['motor_name'])
             self.instance.customer, self.instance.equipment = customer, equipment
             self.existing_by_plate = by_plate
             return super().save(commit)
